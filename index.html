@@ -1,0 +1,2914 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1B365D">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Road Work Test — Master QC & Field Book System</title>
+<style>
+  :root {
+    --navy: #1B365D;
+    --teal: #2C5E7A;
+    --bg: #F1F5F9;
+    --card: #FFFFFF;
+    --border: #CBD5E1;
+    --text: #1E293B;
+    --muted: #64748B;
+    --pass-bg: #D4EDDA;
+    --pass-txt: #155724;
+    --fail-bg: #F8D7DA;
+    --fail-txt: #721C24;
+    --warn-bg: #FEF3C7;
+    --warn-txt: #92400E;
+    --input-bg: #FFFDF2;
+    --auto-bg: #EFF6FF;
+    --auto-txt: #1E3A8A;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 64px; -webkit-tap-highlight-color: transparent; }
+  header {
+    background: linear-gradient(135deg, var(--navy), var(--teal));
+    color: #fff; padding: 13px 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.16);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .hdr-top {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    max-width: 1200px; margin: 0 auto;
+  }
+  .hdr-title { font-size: 1.08rem; font-weight: 800; letter-spacing: 0.2px; }
+  .hdr-sub { font-size: 0.72rem; opacity: 0.9; display: block; font-weight: 400; }
+  .nav-bar-top { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .nav-btn {
+    background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 7px; padding: 6px 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+  }
+  .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .container { max-width: 1200px; margin: 12px auto; padding: 0 12px; }
+  .user-status-strip {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    background: #0F172A; color: #F8FAFC; padding: 8px 13px; border-radius: 8px; margin-bottom: 12px;
+    font-size: 0.8rem;
+  }
+  .status-pill { padding: 3px 10px; border-radius: 12px; font-weight: 700; font-size: 0.74rem; }
+  .pill-staff { background: #FEF3C7; color: #92400E; }
+  .pill-admin { background: #D1FAE5; color: #065F46; }
+  .pill-user { background: #DBEAFE; color: #1E40AF; }
+
+  .tabs {
+    display: flex; gap: 7px; margin-bottom: 14px; flex-wrap: wrap;
+    background: #fff; padding: 7px; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+  .tab-btn {
+    flex: 1; min-width: 120px; padding: 10px 10px; border: none; border-radius: 8px;
+    background: #E2E8F0; color: var(--text); font-weight: 700; font-size: 0.82rem; cursor: pointer;
+  }
+  .tab-btn.active { background: var(--navy); color: #fff; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .card {
+    background: var(--card); border-radius: 10px; padding: 15px;
+    box-shadow: 0 1px 5px rgba(0,0,0,0.07); margin-bottom: 14px; border: 1px solid #E2E8F0;
+  }
+  .card h2 {
+    font-size: 0.96rem; color: var(--navy); margin-bottom: 10px;
+    padding-bottom: 6px; border-bottom: 2px solid #E2E8F0;
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+  label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  input, select {
+    width: 100%; padding: 8px 9px; border: 1px solid var(--border);
+    border-radius: 6px; font-size: 0.88rem; background: var(--input-bg); color: var(--text);
+  }
+  input:focus, select:focus { outline: 2px solid var(--teal); border-color: var(--teal); }
+
+  .layer-pills { display: flex; gap: 7px; flex-wrap: wrap; margin: 12px 0; }
+  .pill {
+    padding: 7px 12px; border: 2px solid var(--navy); border-radius: 20px;
+    background: #fff; color: var(--navy); font-weight: 700; cursor: pointer; font-size: 0.8rem;
+  }
+  .pill.active { background: var(--navy); color: #fff; }
+
+  .test-pills {
+    display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;
+    background: #F8FAFC; padding: 9px; border-radius: 8px; border: 1px solid #E2E8F0;
+  }
+  .tpill {
+    padding: 6px 10px; border: 1px solid #94A3B8; border-radius: 6px;
+    background: #fff; color: #1E293B; font-weight: 600; cursor: pointer; font-size: 0.79rem;
+    text-align: left;
+  }
+  .tpill.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+
+  .criteria-gate {
+    background: #FFFBEB; border: 2px solid #F59E0B; border-radius: 8px;
+    padding: 12px 13px; margin-bottom: 12px;
+  }
+  .criteria-gate.selected-ok { background: #F0FDF4; border-color: #16A34A; }
+  .criteria-gate-title {
+    font-size: 0.88rem; font-weight: 800; color: #92400E; margin-bottom: 8px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+  }
+  .criteria-gate.selected-ok .criteria-gate-title { color: #166534; }
+  .code-ref-banner {
+    background: #FFFFFF; border-left: 4px solid var(--navy); padding: 9px 12px;
+    border-radius: 5px; font-size: 0.8rem; color: #1E293B; margin-top: 8px; line-height: 1.5;
+  }
+  .locked-sheet-overlay { opacity: 0.45; pointer-events: none; filter: grayscale(35%); }
+  .lock-notice {
+    background: var(--warn-bg); color: var(--warn-txt); border: 1px solid #F59E0B;
+    padding: 9px 12px; border-radius: 7px; font-weight: 700; font-size: 0.82rem;
+    margin-bottom: 10px; text-align: center;
+  }
+
+  .proforma-wrap {
+    background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px; padding: 10px;
+    margin-bottom: 12px; overflow-x: auto;
+  }
+  .proforma-meta {
+    display: flex; gap: 10px; flex-wrap: wrap; align-items: end;
+    background: #F8FAFC; padding: 9px; border-radius: 7px; border: 1px solid #E2E8F0;
+    margin-bottom: 10px;
+  }
+  .proforma-meta > div { min-width: 165px; flex: 1; }
+  table.pf-table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+  table.pf-table th {
+    background: #1E293B; color: #fff; padding: 7px 6px; border: 1px solid #94A3B8;
+    font-weight: 600; text-align: center; white-space: nowrap;
+  }
+  table.pf-table td { padding: 5px; border: 1px solid #CBD5E1; text-align: center; vertical-align: middle; }
+  table.pf-table tr:nth-child(even) { background: #F8FAFC; }
+  table.pf-table input, table.pf-table select { padding: 5px 6px; font-size: 0.83rem; text-align: center; min-width: 74px; }
+  table.pf-table input.txt-left { text-align: left; min-width: 115px; }
+  .auto-cell {
+    background: var(--auto-bg); font-weight: 700; color: var(--auto-txt);
+    padding: 6px 8px !important; white-space: nowrap;
+  }
+
+  .result-box {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    background: #EAF2F8; border: 1px solid #B6D4FE; border-radius: 8px; padding: 13px 15px; margin-top: 12px;
+  }
+  .result-val { font-size: 1.05rem; font-weight: 800; color: var(--navy); margin: 3px 0; }
+  .badge { padding: 6px 14px; border-radius: 20px; font-weight: 800; font-size: 0.84rem; display: inline-block; }
+  .badge-pass { background: var(--pass-bg); color: var(--pass-txt); border: 1px solid #A3CFBB; }
+  .badge-fail { background: var(--fail-bg); color: var(--fail-txt); border: 1px solid #F1AEB5; }
+  .badge-wait { background: #E2E8F0; color: #475569; }
+
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .btn {
+    padding: 9px 14px; border: none; border-radius: 7px; font-weight: 700;
+    font-size: 0.83rem; cursor: pointer;
+  }
+  .btn-primary { background: var(--navy); color: #fff; }
+  .btn-sample { background: #0F766E; color: #fff; }
+  .btn-export { background: #15803D; color: #fff; }
+  .btn-print { background: #475569; color: #fff; }
+  .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+  .btn-danger { background: #DC2626; color: #fff; padding: 5px 9px; font-size: 0.76rem; }
+  .btn-sign { background: #047857; color: #fff; padding: 4px 8px; font-size: 0.74rem; border-radius: 5px; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 9px; margin-bottom: 12px; }
+  .kpi { background: #fff; border: 1px solid #E2E8F0; border-radius: 8px; padding: 11px; text-align: center; }
+  .kpi .num { font-size: 1.28rem; font-weight: 800; color: var(--navy); }
+  .kpi .lbl { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+
+  .table-wrap { overflow-x: auto; }
+  table.reg { width: 100%; border-collapse: collapse; font-size: 0.79rem; }
+  table.reg th, table.reg td { padding: 7px 6px; border: 1px solid #E2E8F0; text-align: center; vertical-align: middle; }
+  table.reg th { background: var(--navy); color: #fff; font-weight: 600; }
+  table.reg tr:nth-child(even) { background: #F8FAFC; }
+
+  .admin-only { display: none; }
+  body.is-admin .admin-only { display: block; }
+  th.admin-only, td.admin-only { display: none; }
+  body.is-admin th.admin-only, body.is-admin td.admin-only { display: table-cell; }
+  button.admin-only { display: none; }
+  body.is-admin button.admin-only { display: inline-block; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72);
+    display: none; align-items: center; justify-content: center; z-index: 9998; padding: 14px;
+  }
+  .modal-box {
+    background: #fff; max-width: 470px; width: 100%; border-radius: 12px; padding: 18px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35); border-top: 5px solid var(--navy);
+  }
+  .modal-box h3 { color: var(--navy); font-size: 1.02rem; margin-bottom: 8px; }
+  .modal-box p { font-size: 0.82rem; color: #334155; line-height: 1.5; margin-bottom: 10px; }
+
+  pre {
+    background: #0F172A; color: #E2E8F0; padding: 12px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.75rem; line-height: 1.42; margin-top: 10px;
+  }
+  .note { font-size: 0.81rem; color: var(--muted); margin-top: 5px; line-height: 1.45; }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; background: var(--navy); color: #fff;
+    padding: 11px 16px; border-radius: 8px; font-weight: 600; display: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25); z-index: 9999; font-size: 0.84rem;
+  }
+  @media print {
+    header, .tabs, .btn-row, .no-print, .user-status-strip { display: none !important; }
+    body { background: #fff; }
+    .card { box-shadow: none; border: 1px solid #94A3B8; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr-top">
+    <div>
+      <div class="hdr-title">🛣️ Road Work Test — Master QC & Field Book</div>
+      <span class="hdr-sub">MoRTH 5th Rev • IS:2720 / IS:2386 • CPWD QA/QC • Multi-User Drive Sync</span>
+    </div>
+    <div class="nav-bar-top">
+      <button type="button" class="nav-btn" id="navBackBtn" onclick="goBack()">◀ Back</button>
+      <button type="button" class="nav-btn" id="navFwdBtn" onclick="goForward()">Fwd ▶</button>
+      <button type="button" class="nav-btn" id="navUndoBtn" onclick="doUndo()">↩ Undo</button>
+      <span class="nav-btn" id="netStatusBadge" style="cursor:default;">🟢 Online</span>
+      <span class="nav-btn" id="queueCountBadge" style="cursor:default;">Sync: 0</span>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="user-status-strip no-print">
+    <div>
+      <b>👤 सक्रिय यूज़र:</b> <span id="hdrUserBadge" class="status-pill pill-user">लॉगिन नहीं</span>
+      <span style="margin-left:8px;">| <b>मोड:</b> <span id="hdrModeBadge" class="status-pill pill-staff">STAFF / USER MODE</span></span>
+    </div>
+    <div style="font-size:0.75rem; opacity:0.9;">
+      Admin Central Store: <b>नरेश कुमार (naresh.cpwdje@gmail.com)</b>
+    </div>
+  </div>
+
+  <div class="tabs no-print">
+    <button type="button" class="tab-btn active" id="btnTabNew" onclick="switchTab('tab-new', this)">📝 नया टेस्ट व फील्ड बुक</button>
+    <button type="button" class="tab-btn" id="btnTabRecords" onclick="switchTab('tab-records', this)">📊 स्थायी रिकॉर्ड व पेंडिंग</button>
+    <button type="button" class="tab-btn" id="btnTabUser" onclick="switchTab('tab-user', this)">👤 यूज़र ID क्रिएट / लॉगिन</button>
+    <button type="button" class="tab-btn" id="btnTabAdmin" onclick="switchTab('tab-admin', this)">🔐 Admin कंट्रोल</button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 1: WORK, LAYER, TEST, CRITERIA GATE & ACTUAL FIELD PROFORMA        -->
+  <!-- ===================================================================== -->
+  <div id="tab-new" class="tab-content active">
+    <div class="card" style="border-left: 5px solid var(--navy);">
+      <h2>1. नेम ऑफ वर्क (Name of Work) व लेयर चुनें</h2>
+      <div class="grid">
+        <div>
+          <label>नेम ऑफ वर्क (Select Active Work)</label>
+          <select id="f_work" onchange="onWorkChange()"></select>
+        </div>
+        <div>
+          <label>तारीख (Date)</label>
+          <input type="date" id="f_date">
+        </div>
+        <div>
+          <label>मुख्य चेनेज (Chainage e.g. 0+050)</label>
+          <input type="text" id="f_chainage" value="0+050">
+        </div>
+        <div>
+          <label>ऑफसेट (Offset)</label>
+          <select id="f_offset">
+            <option>Full Width (LHS / CL / RHS)</option><option>LHS</option><option>CL</option><option>RHS</option>
+          </select>
+        </div>
+      </div>
+
+      <label style="margin-top:12px;">कार्य का चरण / लेयर चुनें (Select Layer)</label>
+      <div class="layer-pills" id="layerPills">
+        <button type="button" class="pill active" onclick="selectLayer('LEVELS', this)">0. OGL & Survey Book</button>
+        <button type="button" class="pill" onclick="selectLayer('SOIL', this)">1. Soil / Embankment</button>
+        <button type="button" class="pill" onclick="selectLayer('SUBGRADE', this)">2. Subgrade (Sec 305)</button>
+        <button type="button" class="pill" onclick="selectLayer('GSB', this)">3. GSB (Sec 401)</button>
+        <button type="button" class="pill" onclick="selectLayer('WMM', this)">4. WMM (Sec 406)</button>
+        <button type="button" class="pill" onclick="selectLayer('PRIME', this)">5. Prime & Tack Coat</button>
+        <button type="button" class="pill" onclick="selectLayer('DBM', this)">6. DBM (Sec 505)</button>
+        <button type="button" class="pill" onclick="selectLayer('BC', this)">7. BC (Sec 507)</button>
+      </div>
+
+      <label>इस लेयर के टेस्ट चुनें (केवल टेस्ट नाम)</label>
+      <div class="test-pills" id="testPillsContainer"></div>
+    </div>
+
+    <!-- STEP 2: MANDATORY PASSING CRITERIA GATE -->
+    <div class="card" style="border-left: 5px solid #D97706;">
+      <h2 id="testHeading">2. पहले MoRTH / IS Code Passing Criteria चुनें</h2>
+
+      <div class="criteria-gate" id="criteriaGateBox">
+        <div class="criteria-gate-title">
+          <span id="gateStepLabel">⚠️ चरण-1: नीचे से लागू MoRTH Table / IS Code / Zone / Grade चुनें (चयन के बाद ही रीडिंग शीट खुलेगी)</span>
+          <span id="gateStatusPill" class="status-pill pill-staff">NOT SELECTED</span>
+        </div>
+
+        <div class="grid" style="align-items:end;">
+          <div style="grid-column: span 2;">
+            <label style="color:#0F172A;">लागू Passing Criteria चुनें (Select Applicable Standard / Zone / Grade)</label>
+            <select id="criteriaPresetSelect" onchange="onCriteriaPresetChange()"></select>
+          </div>
+          <div>
+            <label>मानक कोड व टेबल (IS Code & MoRTH Table)</label>
+            <input type="text" id="selectedCodeTable" readonly style="background:#FFFFFF; font-weight:700; color:#1B365D;">
+          </div>
+        </div>
+
+        <div class="code-ref-banner" id="codeDetailBanner">
+          कृपया ऊपर से लागू क्राइटेरिया चुनें ताकि MoRTH टेबल नंबर, IS कोड, ज़ोन/ग्रेड सीमा और टेस्ट फ्रीक्वेंसी दिखाई जा सके।
+        </div>
+
+        <!-- ADMIN CUSTOM OVERRIDE (ONLY VISIBLE WHEN ADMIN UNLOCKED) -->
+        <div class="admin-only" style="margin-top:10px; background:#fff; padding:9px; border-radius:6px; border:1px solid #CBD5E1;">
+          <label style="color:#1B365D; font-weight:800; margin-bottom:6px;">⚙️ Admin कस्टम Passing Criteria संपादन (Admin PIN अनलॉक)</label>
+          <div class="grid" style="align-items:end;">
+            <div>
+              <label>Rule Type</label>
+              <select id="crit_mode">
+                <option value="max">Result ≤ Max</option>
+                <option value="min">Result ≥ Min</option>
+                <option value="range">Min ≤ Result ≤ Max</option>
+                <option value="abs_max">± Tolerance ≤ Max</option>
+                <option value="record_only">Record Only (Always PASS)</option>
+              </select>
+            </div>
+            <div>
+              <label>Min Value</label>
+              <input type="number" step="any" id="crit_min" placeholder="Min">
+            </div>
+            <div>
+              <label>Max / Tolerance</label>
+              <input type="number" step="any" id="crit_max" placeholder="Max">
+            </div>
+            <div>
+              <label>कस्टम विवरण (Code + Table + Zone)</label>
+              <input type="text" id="crit_label" placeholder="Custom Spec Label">
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-sample btn-sm" onclick="saveAdminCustomOverride()" style="flex:1;">💾 सेव</button>
+              <button type="button" class="btn btn-print btn-sm" onclick="resetAdminCustomOverride()">↩️ रीसेट</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3: ACTUAL FIELD BOOK / SIEVE / MULTI-TRIAL PROFORMA -->
+      <div id="lockNoticeBox" class="lock-notice">
+        🔒 रीडिंग भरने से पहले ऊपर ड्रॉपडाउन से <b>Passing Criteria (MoRTH Table / IS Code / Zone)</b> चुनें।
+      </div>
+
+      <div id="readingSectionWrapper" class="locked-sheet-overlay">
+        <div class="grid" style="margin-bottom:12px;">
+          <div>
+            <label>RFI No. (ऑटो जनरेटेड)</label>
+            <input type="text" id="f_rfi" readonly style="background:#F1F5F9; font-weight:700;">
+          </div>
+          <div>
+            <label>अधिकारी / पर्यवेक्षक का नाम</label>
+            <input type="text" id="f_tester" placeholder="अपना नाम भरें...">
+          </div>
+          <div>
+            <label>चेकर पद (Checker Tier / Role)</label>
+            <select id="f_role">
+              <option value="Tier-1: EPC">Tier-1: EPC Engineer / Lab Tech</option>
+              <option value="Tier-2: AE">Tier-2: AE (Authority Engineer)</option>
+              <option value="Tier-3: CPWD JE/AE">Tier-3: CPWD JE / AE</option>
+              <option value="Tier-4: CPWD EE/PM">Tier-4: CPWD EE / PM</option>
+              <option value="TPA">TPA (Third Party Agency)</option>
+            </select>
+          </div>
+          <div>
+            <label>📍 लाइव GPS लोकेशन</label>
+            <div style="display:flex; gap:5px;">
+              <input type="text" id="f_location_preview" readonly style="background:#F1F5F9; font-size:0.8rem;" placeholder="GPS जाँची जा रही है...">
+              <button type="button" class="btn btn-sample btn-sm" onclick="captureLiveGPS(true)">📍</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="proforma-wrap" id="proformaContainer"></div>
+
+        <div class="result-box">
+          <div>
+            <div style="font-size:0.78rem; color:#475569; font-weight:600;">ऑटोमैटिक गणना परिणाम (Auto Calculated Result)</div>
+            <div class="result-val" id="calcResult">—</div>
+            <div style="font-size:0.79rem; color:#334155;" id="calcSpec">चयनित Criteria: —</div>
+          </div>
+          <span class="badge badge-wait" id="calcBadge">ENTER READING</span>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-sample" onclick="fillSampleData()">⚡ सैंपल रीडिंग भरें</button>
+          <button type="button" class="btn btn-print" onclick="clearReadings()">🧹 रीडिंग साफ़ करें</button>
+          <button type="button" class="btn btn-primary" onclick="handleSaveWithDriveConsent()">💾 सेव व Admin Drive में सिंक करें</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 2: PERMANENT REGISTER, PENDING TIERS & ADMIN TELEMETRY            -->
+  <!-- ===================================================================== -->
+  <div id="tab-records" class="tab-content">
+    <div class="kpi-grid">
+      <div class="kpi"><div class="num" id="k_total">0</div><div class="lbl">कुल रिकॉर्ड</div></div>
+      <div class="kpi"><div class="num" style="color:#15803D" id="k_pass">0</div><div class="lbl">PASS</div></div>
+      <div class="kpi"><div class="num" style="color:#DC2626" id="k_fail">0</div><div class="lbl">FAIL</div></div>
+      <div class="kpi"><div class="num" style="color:#0F766E" id="k_pending">0</div><div class="lbl">Pending Sign-off</div></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <h2 style="margin:0; border:none; padding:0;">स्थायी रिकॉर्ड व पेंडिंग स्थिति</h2>
+        <div style="display:flex; gap:7px; flex-wrap:wrap;">
+          <select id="filterWork" onchange="renderRecords()" style="width:auto; padding:6px 9px;"></select>
+          <select id="filterLayer" onchange="renderRecords()" style="width:auto; padding:6px 9px;">
+            <option value="ALL">सभी चरण</option>
+            <option value="LEVELS">0. OGL & Survey</option>
+            <option value="SOIL">1. Soil</option>
+            <option value="SUBGRADE">2. Subgrade</option>
+            <option value="GSB">3. GSB</option>
+            <option value="WMM">4. WMM</option>
+            <option value="PRIME">5. Prime/Tack</option>
+            <option value="DBM">6. DBM</option>
+            <option value="BC">7. BC</option>
+          </select>
+          <button type="button" class="btn btn-export btn-sm admin-only" onclick="exportCSV()">📥 CSV</button>
+          <button type="button" class="btn btn-print btn-sm admin-only" onclick="window.print()">🖨️ Print</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="reg">
+          <thead>
+            <tr>
+              <th>Date & RFI</th>
+              <th>नेम ऑफ वर्क</th>
+              <th>Layer</th>
+              <th>Chainage</th>
+              <th>Test & Criteria</th>
+              <th>Readings & Auto Result</th>
+              <th>Status</th>
+              <th>पेंडिंग / Tier Sign-off</th>
+              <th>User, GPS & Time</th>
+              <th class="admin-only">Action</th>
+            </tr>
+          </thead>
+          <tbody id="recordsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 3: USER ID REGISTRATION & LOGIN WITH DRIVE SYNC CONSENT           -->
+  <!-- ===================================================================== -->
+  <div id="tab-user" class="tab-content">
+    <div class="card" style="border-left: 5px solid var(--teal);">
+      <h2>👤 नया यूज़र ID बनाएं या लॉगिन करें (Create User ID & Login)</h2>
+      <p class="note" style="margin-bottom:12px;">
+        कोई भी यूज़र अपनी <b>User ID / Gmail ID</b>, नाम और पासवर्ड बनाकर लॉगिन कर सकता है। लॉगिन या टेस्ट सेव करते समय <b>Google Drive / Admin Central Cloud Store (नरेश कुमार — naresh.cpwdje@gmail.com)</b> पर डेटा सिंक करने की स्पष्ट अनुमति ली जाएगी।
+      </p>
+
+      <div class="grid">
+        <div>
+          <label>पूरा नाम (Full Name)</label>
+          <input type="text" id="regUserName" placeholder="जैसे: राजेश शर्मा (JE)">
+        </div>
+        <div>
+          <label>User ID / Gmail ID</label>
+          <input type="email" id="regUserEmail" placeholder="example@gmail.com">
+        </div>
+        <div>
+          <label>पद (Designation / Role)</label>
+          <select id="regUserRole">
+            <option value="Tier-1: EPC">EPC Engineer / Lab Tech</option>
+            <option value="Tier-2: AE">AE (Authority Engineer)</option>
+            <option value="Tier-3: CPWD JE/AE">CPWD JE / AE</option>
+            <option value="Tier-4: CPWD EE/PM">CPWD EE / PM</option>
+            <option value="TPA">TPA Engineer</option>
+          </select>
+        </div>
+        <div>
+          <label>यूज़र पासवर्ड / PIN (कम से कम 4 अक्षर)</label>
+          <input type="password" id="regUserPass" placeholder="पासवर्ड बनाएं...">
+        </div>
+      </div>
+
+      <div style="margin-top:12px; padding:10px; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:7px;">
+        <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; color:#0F172A; font-size:0.82rem;">
+          <input type="checkbox" id="driveConsentCheck" style="width:auto; margin-top:3px;">
+          <span>मैं सहमति देता हूँ कि मेरी लॉगिन जानकारी और भरी गई सभी फील्ड/लैब टेस्ट रीडिंग्स <b>Admin Central Google Drive / Sheet (नरेश कुमार — naresh.cpwdje@gmail.com)</b> में स्थायी रिकॉर्ड के रूप में सुरक्षित की जाएं।</span>
+        </label>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" onclick="registerOrLoginUser()">✅ User ID बनाएं / लॉगिन करें</button>
+        <button type="button" class="btn btn-print" onclick="logoutCurrentUser()">🚪 लॉगआउट</button>
+      </div>
+    </div>
+
+    <div class="card admin-only">
+      <h2>📋 पंजीकृत यूज़र्स सूची (Registered Users — Admin View)</h2>
+      <div class="table-wrap">
+        <table class="reg">
+          <thead>
+            <tr><th>नाम</th><th>User ID / Gmail</th><th>पद</th><th>Drive Consent</th><th>अंतिम लॉगिन</th></tr>
+          </thead>
+          <tbody id="registeredUsersBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 4: ADMIN LOGIN, DUTIES, WORK MANAGEMENT & CENTRAL CLOUD SETTINGS  -->
+  <!-- ===================================================================== -->
+  <div id="tab-admin" class="tab-content">
+    <div class="card">
+      <h2>🔐 Admin लॉगिन (नरेश कुमार — Central Admin)</h2>
+      <div class="grid" style="align-items:end;">
+        <div>
+          <label>Admin PIN</label>
+          <input type="password" id="adminPinInput" placeholder="Admin PIN दर्ज करें">
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" onclick="toggleAdminMode()">🔓 Admin लॉगिन / लॉक</button>
+          <button type="button" class="btn btn-print" onclick="toggleForgotPanel()">❓ पासवर्ड भूल गए?</button>
+        </div>
+      </div>
+
+      <div id="forgotPinPanel" style="display:none; margin-top:12px; padding:10px; border-radius:8px; background:#FFFBEB; border:1px solid #FDE68A;">
+        <p class="note" style="color:#78350F; margin-bottom:8px;">सेव एडमिन खाते (<b>naresh.cpwdje@gmail.com</b>) पर सीधे रिसेट लिंक भेजें।</p>
+        <button type="button" class="btn btn-sample" onclick="requestEmailResetLink()">📧 naresh.cpwdje@gmail.com पर रिसेट लिंक भेजें</button>
+      </div>
+    </div>
+
+    <div class="admin-only">
+      
+      <div class="card" style="border-left: 5px solid var(--navy);">
+        <h2>📊 Admin लाइव मॉनिटरिंग — सभी यूज़र्स व टेस्ट रिकॉर्ड्स (https://roadworktest.github.io/morth/)</h2>
+        <p class="note" style="margin-bottom:10px;">
+          यहाँ आप किसी भी यूज़र द्वारा बनाई गई ID, उनके द्वारा किए गए टेस्ट, PASS/FAIL परिणाम, पेंडिंग स्टेज और GPS/टाइमस्टैम्प तुरंत जांच सकते हैं।
+        </p>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="num" id="adm_k_users">0</div><div class="lbl">पंजीकृत यूज़र्स</div></div>
+          <div class="kpi"><div class="num" id="adm_k_recs">0</div><div class="lbl">कुल टेस्ट रिकॉर्ड</div></div>
+          <div class="kpi"><div class="num" style="color:#15803D" id="adm_k_pass">0</div><div class="lbl">PASS</div></div>
+          <div class="kpi"><div class="num" style="color:#DC2626" id="adm_k_fail">0</div><div class="lbl">FAIL</div></div>
+        </div>
+        <div class="btn-row" style="margin-bottom:10px;">
+          <button type="button" class="btn btn-sample btn-sm" onclick="refreshAdminOverview()">🔄 लाइव डैशबोर्ड रिफ्रेश करें</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="switchTab('tab-records')">📋 पूर्ण रजिस्टर खोलें</button>
+        </div>
+        <div class="table-wrap">
+          <table class="reg">
+            <thead>
+              <tr>
+                <th>यूज़र नाम व Gmail ID</th>
+                <th>पद (Role)</th>
+                <th>किए गए टेस्ट</th>
+                <th>अंतिम गतिविधि / GPS</th>
+                <th>Drive अनुमति</th>
+              </tr>
+            </thead>
+            <tbody id="adminUserSummaryBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>⚙️ Admin ड्यूटीज व नेम ऑफ वर्क प्रबंधन</h2>
+        <div class="proc-box" id="adminDutyBox"></div>
+        <div class="grid" style="align-items:end;">
+          <div>
+            <label>नया नेम ऑफ वर्क जोड़ें</label>
+            <input type="text" id="newWorkInput" placeholder="कार्य का नाम लिखें...">
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-sample" onclick="addWork()">➕ जोड़ें</button>
+            <button type="button" class="btn btn-danger" onclick="deleteSelectedWork()">🗑️ हटाएं</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>☁️ Admin Central Google Drive / Sheet सिंक सेटिंग्स</h2>
+        <div class="grid" style="align-items:end;">
+          <div>
+            <label>Admin Account (Fixed)</label>
+            <input type="text" value="नरेश कुमार (naresh.cpwdje@gmail.com)" readonly style="background:#F1F5F9; font-weight:700;">
+          </div>
+          <div>
+            <label>Google Apps Script Web App URL (Central Admin Store)</label>
+            <input type="url" id="apiUrlInput" placeholder="https://script.google.com/macros/s/...../exec">
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" onclick="saveApiUrl()">💾 Admin Drive लिंक सेव करें</button>
+          <button type="button" class="btn btn-sample" onclick="flushOfflineQueue(true)">☁️ पेंडिंग डेटा सिंक करें</button>
+          <button type="button" class="btn btn-export" onclick="backupJSON()">⬇️ JSON बैकअप</button>
+          <button type="button" class="btn btn-print" onclick="document.getElementById('restoreFile').click()">⬆️ JSON रिस्टोर</button>
+          <input type="file" id="restoreFile" accept=".json" style="display:none;" onchange="restoreJSON(event)">
+          <button type="button" class="btn btn-print" onclick="copyScriptCode()">📋 Apps Script कोड कॉपी करें</button>
+        </div>
+        <pre id="appsScriptCode">function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.tryLock(15000);
+  try {
+    var data = JSON.parse(e.postData.contents);
+    var serverTime = Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyy-MM-dd HH:mm:ss");
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var adminOwner = "नरेश कुमार (naresh.cpwdje@gmail.com)";
+
+    // 1. User Registration / Login & Drive Consent Log
+    if (data.action === "user_login_register" || data.action === "user_telemetry") {
+      var uSheet = ss.getSheetByName("Admin_Users_And_Activity") || ss.insertSheet("Admin_Users_And_Activity");
+      if (uSheet.getLastRow() === 0) {
+        uSheet.appendRow(["Server Time", "Admin Owner", "User Name", "User ID / Gmail", "Role", "Event", "Drive Consent", "Details", "Device ID", "GPS"]);
+      }
+      uSheet.appendRow([
+        serverTime, adminOwner, data.userName || "-", data.userGmail || "-", data.userRole || "-",
+        data.eventType || data.action, data.driveConsent ? "APPROVED" : "NO", data.details || "-", data.deviceId || "-", data.gps || "-"
+      ]);
+      return ContentService.createTextOutput(JSON.stringify({status: "user_logged"})).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // 2. Password Reset Link to Admin Gmail
+    if (data.action === "send_reset_link") {
+      MailApp.sendEmail({
+        to: "naresh.cpwdje@gmail.com",
+        subject: "Road Work Test - Admin PIN Reset Request",
+        body: "नरेश कुमार जी,\n\nRoad Work Test ऐप से Admin PIN रिसेट अनुरोध प्राप्त हुआ है।\nसमय: " + serverTime
+      });
+      return ContentService.createTextOutput(JSON.stringify({status: "reset_sent"})).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // 3. Permanent QC & Field Book Register in Admin Google Drive Sheet
+    var sheet = ss.getSheetByName("Road_QC_Master_Log") || ss.insertSheet("Road_QC_Master_Log");
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow([
+        "Server Time", "Admin Owner", "Submitted By User", "User Gmail", "Date", "Work Name",
+        "Layer", "Chainage", "Offset", "Test Name", "MoRTH/IS Code & Table",
+        "Passing Criteria", "Entered Readings", "Auto Result", "Status",
+        "Checker Role", "Tester Name", "RFI No", "Pending Status", "GPS", "Device ID"
+      ]);
+    }
+    sheet.appendRow([
+      serverTime, adminOwner, data.userName || "-", data.gmail || "-", data.date || "-", data.workName || "-",
+      data.layer || "-", data.chainage || "-", data.offset || "-", data.testName || "-", data.code || "-",
+      data.spec || "-", data.enteredSummary || "-", data.resultText || "-", data.status || "-",
+      data.role || "-", data.tester || "-", data.rfi || "-", data.pendingLabel || "-", data.gps || "-", data.deviceId || "-"
+    ]);
+    return ContentService.createTextOutput(JSON.stringify({status: "saved"})).setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DRIVE PERMISSION CONSENT MODAL -->
+<div class="modal-backdrop" id="drivePermissionModal">
+  <div class="modal-box">
+    <h3>☁️ Google Drive डेटा स्टोरेज अनुमति (Drive Sync Permission)</h3>
+    <p>
+      क्या आप इस रिकॉर्ड / यूज़र डेटा को <b>Admin के स्थायी Google Drive / Sheet (नरेश कुमार — naresh.cpwdje@gmail.com)</b> पर सेव और सिंक करने की अनुमति देते हैं?
+    </p>
+    <p style="font-size:0.78rem; color:#475569;">
+      • यूज़र: <b id="modalUserInfo">—</b><br>
+      • यदि इंटरनेट बंद है, तो डेटा सुरक्षित कतार (Offline Queue) में रहेगा और नेट आते ही स्वतः Admin Drive में सेव हो जाएगा।
+    </p>
+    <div class="btn-row" style="justify-content:flex-end;">
+      <button type="button" class="btn btn-print" onclick="closeDriveModal(false)">❌ अनुमति नहीं (केवल लोकल)</button>
+      <button type="button" class="btn btn-primary" onclick="closeDriveModal(true)">✅ अनुमति दें व Admin Drive में सेव करें</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================================
+   COMBINED MASTER TEST CONFIGURATION:
+   - Actual Field Book (TBM -> BS -> IS -> FS -> HI -> RL + Chainage)
+   - Sieve-by-Sieve Retained Wt -> Cum Wt -> Cum % -> % Passing
+   - Multi-Trial Lab & Field Proformas (3-Trial / 4-Point Proctor / Sand Rep)
+   - Mandatory MoRTH (5th Rev) & IS Code Criteria Selector + CPWD Tier Duties
+   ============================================================================ */
+const TEST_CONFIG = {
+  LEVELS: [
+    {
+      id: "lvl_field_book",
+      name: "1. Auto Level Field Book (TBM → BS → IS → FS → HI → RL)",
+      proformaType: "level_book",
+      duties: "Tier-1 EPC Surveyor (100% Leveling) → Tier-2 AE Highway Eng (100% Joint Witness) → Tier-3 CPWD JE (100% Verification - Hold Point)",
+      criteriaOptions: [
+        {
+          id: "morth_109_ogl",
+          title: "OGL (Original Ground Level) Initial Survey — Cut/Fill Record (MoRTH Sec 109)",
+          codeTable: "MoRTH Sec 109 & 301 | CPWD Spec 16.1",
+          detail: "MoRTH Section 109 के अनुसार कार्य शुरू करने से पहले TBM से OGL (LHS, CL, RHS) रीडिंग लें ताकि कटिंग/फिलिंग क्वांटिटी का स्थायी रिकॉर्ड रहे।",
+          mode: "record_only", min: null, max: null
+        },
+        {
+          id: "morth_900_1_sg",
+          title: "Subgrade Top Level Tolerance: ±20 mm (MoRTH Table 900-1)",
+          codeTable: "MoRTH 5th Rev Table 900-1 | CPWD Spec 16.2",
+          detail: "MoRTH Table 900-1 के अनुसार Subgrade के तैयार टॉप सतह का स्तर डिजाइन स्तर से ±20 mm के भीतर होना चाहिए। Frequency: 10m ग्रिड पर 3 पॉइंट।",
+          mode: "abs_max", min: -20, max: 20
+        },
+        {
+          id: "morth_900_1_gsb_wmm",
+          title: "GSB / WMM Top Level Tolerance: ±10 mm (MoRTH Table 900-1)",
+          codeTable: "MoRTH 5th Rev Table 900-1 | CPWD Spec 16.3/16.4",
+          detail: "MoRTH Table 900-1 के अनुसार GSB व WMM बेस कोर्स के लिए अनुमेय लेवल सहनशीलता ±10 mm है।",
+          mode: "abs_max", min: -10, max: 10
+        },
+        {
+          id: "morth_900_1_dbm_bc",
+          title: "DBM / BC Top Level Tolerance: ±6 mm (MoRTH Table 900-1)",
+          codeTable: "MoRTH 5th Rev Table 900-1 | CPWD Spec 16.6/16.7",
+          detail: "MoRTH Table 900-1 के अनुसार DBM व BC सतह के लिए लेवल सहनशीलता ±6 mm निर्धारित है।",
+          mode: "abs_max", min: -6, max: 6
+        }
+      ],
+      sampleMeta: { tbmName: "TBM-01 (Culvert Headwall)", tbmRl: 215.000 },
+      sampleRows: [
+        { ch: "TBM-01", side: "TBM", bs: 1.850, is: "", fs: "", desRl: 215.000, rem: "Benchmark Start" },
+        { ch: "0+000", side: "LHS", bs: "", is: 1.920, fs: "", desRl: 214.920, rem: "LHS Edge" },
+        { ch: "0+000", side: "CL",  bs: "", is: 1.845, fs: "", desRl: 215.000, rem: "Centre Line" },
+        { ch: "0+000", side: "RHS", bs: "", is: 1.930, fs: "", desRl: 214.920, rem: "RHS Edge" },
+        { ch: "0+020", side: "CP-1", bs: 1.640, is: "", fs: 1.790, desRl: 214.850, rem: "Change Point (FS + BS)" },
+        { ch: "0+040", side: "CL",  bs: "", is: 1.710, fs: "", desRl: 214.980, rem: "After CP" },
+        { ch: "TBM-01", side: "TBM Close", bs: "", is: "", fs: 1.702, desRl: 215.000, rem: "Closing Check" }
+      ]
+    },
+    {
+      id: "lvl_ogl_fdd",
+      name: "2. Scarified OGL Bed Field Dry Density (Sand Replacement)",
+      proformaType: "multi_trial",
+      trialCount: 3,
+      duties: "Tier-1 EPC QC Eng (100% Test) → Tier-2 AE Field Eng (50% Witness) → Tier-3 CPWD JE (10-25% Check) & CPWD AE (Hold Release)",
+      criteriaOptions: [
+        {
+          id: "morth_301_ogl_fdd95",
+          title: "Scarified OGL Bed Compaction: Min ≥ 95.0% of Lab MDD (MoRTH Sec 301.3.7)",
+          codeTable: "IS: 2720 (Part 28) & MoRTH Sec 301.3.7",
+          detail: "MoRTH Sec 301.3.7 के अनुसार OGL बेड को 150-300mm स्कारिफाई कर OMC पर रोल करने के बाद न्यूनतम 95.0% MDD अनिवार्य है। Frequency: 1 Set (3 Pits) / 1000 m²।",
+          mode: "min", min: 95.0, max: null
+        }
+      ],
+      rows: [
+        { id: "loc", label: "Chainage & Offset", type: "text", samples: ["0+020 LHS", "0+050 CL", "0+080 RHS"] },
+        { id: "ww", label: "Wet Soil Wt. from Pit Ww (gm)", type: "input", samples: [2140, 2165, 2150] },
+        { id: "ws", label: "Sand in Pit Ws (gm)", type: "input", samples: [1560, 1570, 1565] },
+        { id: "gs", label: "Sand Bulk Density γs (gm/cc)", type: "input", samples: [1.440, 1.440, 1.440] },
+        { id: "mc", label: "Field Moisture w (%)", type: "input", samples: [10.5, 10.4, 10.6] },
+        { id: "mdd", label: "OGL Lab MDD (gm/cc)", type: "input", samples: [1.850, 1.850, 1.850] },
+        { id: "fdd", label: "Field Dry Density FDD (gm/cc)", type: "auto", fn: v => (v.ww && v.ws && v.gs && !isNaN(v.mc)) ? ((v.ww/(v.ws/v.gs))/(1 + v.mc/100)).toFixed(3) : "" },
+        { id: "cmp", label: "% Compaction (%)", type: "auto", fn: v => (v.ww && v.ws && v.gs && v.mdd && !isNaN(v.mc)) ? ((((v.ww/(v.ws/v.gs))/(1 + v.mc/100))/v.mdd)*100).toFixed(2) : "" }
+      ],
+      summaryFn: (trials, crit) => {
+        const cmps = [];
+        trials.forEach(v => {
+          if (v.ww && v.ws && v.gs && v.mdd && !isNaN(v.mc)) {
+            const fdd = (v.ww/(v.ws/v.gs))/(1 + v.mc/100);
+            cmps.push((fdd/v.mdd)*100);
+          }
+        });
+        if (!cmps.length) return null;
+        const avg = cmps.reduce((a,b)=>a+b,0)/cmps.length;
+        const minC = Math.min(...cmps);
+        return { text: `Avg OGL FDD Compaction = ${avg.toFixed(2)}% (Min Pit: ${minC.toFixed(2)}%)`, pass: evaluateCriteria(minC, crit) };
+      }
+    }
+  ],
+
+  SOIL: [
+    {
+      id: "soil_fsi",
+      name: "1. [Source/Lab] Free Swell Index (FSI) Test",
+      proformaType: "multi_trial",
+      trialCount: 2,
+      duties: "Tier-1 EPC Lab Tech (100%) → Tier-2 AE Material Eng (25% Check) → Tier-3 CPWD AE (10% Check) → Tier-4 CPWD EE (Source Approval)",
+      criteriaOptions: [
+        {
+          id: "morth_305_fsi50",
+          title: "Max FSI ≤ 50.0% — Non-Expansive Soil (IS:2720 Part 40 & MoRTH Sec 305.2.1.2)",
+          codeTable: "IS: 2720 (Part 40) & MoRTH Sec 305.2.1.2",
+          detail: "MoRTH Section 305.2.1.2 के अनुसार 50% से अधिक Free Swell Index वाली मिट्टी (Black Cotton / Expansive Soil) Subgrade व ऊपरी Embankment में अस्वीकार्य है। Frequency: 1 Test / 3000 m³।",
+          mode: "max", min: null, max: 50.0
+        }
+      ],
+      rows: [
+        { id: "wt", label: "Oven Dry Soil Taken (gm)", type: "input", samples: [10, 10] },
+        { id: "vd", label: "Volume in Water after 24h, Vd (ml)", type: "input", samples: [13.5, 13.8] },
+        { id: "vk", label: "Volume in Kerosene after 24h, Vk (ml)", type: "input", samples: [10.5, 10.6] },
+        { id: "fsi", label: "FSI = [(Vd - Vk)/Vk] × 100 (%)", type: "auto", fn: v => (v.vk && !isNaN(v.vd)) ? (((v.vd - v.vk)/v.vk)*100).toFixed(2) : "" }
+      ],
+      summaryFn: (trials, crit) => {
+        const vals = trials.map(v => (v.vk && !isNaN(v.vd)) ? ((v.vd - v.vk)/v.vk)*100 : NaN).filter(x => !isNaN(x));
+        if (!vals.length) return null;
+        const avg = vals.reduce((a,b)=>a+b,0)/vals.length;
+        return { text: `Average FSI = ${avg.toFixed(2)} % (${vals.length} Trials)`, pass: evaluateCriteria(avg, crit) };
+      }
+    },
+    {
+      id: "soil_ll_pl",
+      name: "2. [Source/Lab] Liquid Limit (LL) & Plasticity Index (PI)",
+      proformaType: "multi_trial",
+      trialCount: 3,
+      duties: "Tier-1 EPC Lab Tech (100%) → Tier-2 AE Material Eng (25% Check) → Tier-3 CPWD AE (10% Check)",
+      criteriaOptions: [
+        {
+          id: "morth_300_1_emb_pi45",
+          title: "Embankment Soil: LL ≤ 70% & PI ≤ 45% (MoRTH Table 300-1)",
+          codeTable: "IS: 2720 (Part 5) & MoRTH Table 300-1",
+          detail: "MoRTH Table 300-1 के अनुसार सामान्य Embankment भराव हेतु LL ≤ 70% तथा PI ≤ 45% होना चाहिए। Frequency: 1 Test / 3000 m³।",
+          mode: "max", min: null, max: 45.0
+        },
+        {
+          id: "morth_300_1_sg_pi25",
+          title: "Subgrade / Top 500mm Soil: LL ≤ 50% & PI ≤ 25% (MoRTH Table 300-1)",
+          codeTable: "IS: 2720 (Part 5) & MoRTH Table 300-1",
+          detail: "MoRTH Table 300-1 के अनुसार Subgrade एवं ऊपरी 500 mm परत हेतु LL ≤ 50% और PI ≤ 25% अनिवार्य है।",
+          mode: "max", min: null, max: 25.0
+        }
+      ],
+      rows: [
+        { id: "blows", label: "No. of Blows (Casagrande Cup)", type: "input", samples: [18, 25, 32] },
+        { id: "w1", label: "Container + Wet Soil W1 (gm)", type: "input", samples: [38.40, 39.20, 37.80] },
+        { id: "w2", label: "Container + Dry Soil W2 (gm)", type: "input", samples: [32.10, 33.15, 32.35] },
+        { id: "w3", label: "Empty Container W3 (gm)", type: "input", samples: [14.20, 15.10, 14.80] },
+        { id: "mc", label: "Water Content w (%)", type: "auto", fn: v => (v.w2 > v.w3 && !isNaN(v.w1)) ? (((v.w1 - v.w2)/(v.w2 - v.w3))*100).toFixed(2) : "" },
+        { id: "pl", label: "Plastic Limit PL (%) [Trial 1]", type: "input", samples: [19.2, "", ""] }
+      ],
+      summaryFn: (trials, crit) => {
+        const wcs = trials.map(v => (v.w2 > v.w3 && !isNaN(v.w1)) ? ((v.w1 - v.w2)/(v.w2 - v.w3))*100 : NaN).filter(x => !isNaN(x));
+        if (!wcs.length) return null;
+        const ll = wcs.reduce((a,b)=>a+b,0)/wcs.length;
+        const plVal = trials.map(v => v.pl).find(x => !isNaN(x));
+        const pi = !isNaN(plVal) ? Math.max(0, ll - plVal) : 0;
+        const llLim = (crit.max && crit.max <= 25) ? 50 : 70;
+        const txt = !isNaN(plVal) ? `Avg LL = ${ll.toFixed(2)}% | PL = ${plVal.toFixed(2)}% | PI = ${pi.toFixed(2)}%` : `Avg LL = ${ll.toFixed(2)}%`;
+        return { text: txt, pass: (ll <= llLim) && evaluateCriteria(!isNaN(plVal) ? pi : ll, crit) };
+      }
+    },
+    {
+      id: "soil_proctor",
+      name: "3. [Lab] Modified Proctor Compaction Test (Lab MDD & OMC)",
+      proformaType: "multi_trial",
+      trialCount: 4,
+      duties: "Tier-1 EPC QC Eng (100%) → Tier-2 AE Material Eng (25% Check) → Tier-3 CPWD AE (10% Check & Approve)",
+      criteriaOptions: [
+        {
+          id: "morth_300_1_emb_3m",
+          title: "Embankment ≤ 3m Height: Lab MDD ≥ 1.520 gm/cc (MoRTH Table 300-1)",
+          codeTable: "IS: 2720 (Part 8) & MoRTH Table 300-1",
+          detail: "MoRTH Table 300-1: 3m तक ऊँचाई वाले Embankment हेतु न्यूनतम Lab MDD = 1.52 gm/cc। Frequency: 1 Test / 3000 m³।",
+          mode: "min", min: 1.520, max: null
+        },
+        {
+          id: "morth_300_1_emb_gt3m",
+          title: "Embankment > 3m Height: Lab MDD ≥ 1.600 gm/cc (MoRTH Table 300-1)",
+          codeTable: "IS: 2720 (Part 8) & MoRTH Table 300-1",
+          detail: "MoRTH Table 300-1: 3m से अधिक ऊँचाई वाले Embankment हेतु न्यूनतम Lab MDD = 1.60 gm/cc अनिवार्य है।",
+          mode: "min", min: 1.600, max: null
+        },
+        {
+          id: "morth_300_1_sg",
+          title: "Subgrade & Earthen Shoulders: Lab MDD ≥ 1.750 gm/cc (MoRTH Table 300-1)",
+          codeTable: "IS: 2720 (Part 8) & MoRTH Table 300-1",
+          detail: "MoRTH Table 300-1: Subgrade व Earthen Shoulders के लिए न्यूनतम Lab MDD = 1.75 gm/cc अनिवार्य है।",
+          mode: "min", min: 1.750, max: null
+        }
+      ],
+      rows: [
+        { id: "wm_soil", label: "Mould + Compacted Soil (gm)", type: "input", samples: [6420, 6535, 6590, 6510] },
+        { id: "wm", label: "Empty Mould Wt. (gm)", type: "input", samples: [4510, 4510, 4510, 4510] },
+        { id: "vol", label: "Mould Volume (cc)", type: "input", samples: [1000, 1000, 1000, 1000] },
+        { id: "w1", label: "Can + Wet Soil W1 (gm)", type: "input", samples: [68.5, 71.2, 74.0, 76.5] },
+        { id: "w2", label: "Can + Dry Soil W2 (gm)", type: "input", samples: [64.8, 66.4, 67.9, 69.1] },
+        { id: "w3", label: "Empty Can W3 (gm)", type: "input", samples: [21.0, 21.2, 20.8, 21.5] },
+        { id: "mc", label: "Moisture Content w (%)", type: "auto", fn: v => (v.w2 > v.w3 && !isNaN(v.w1)) ? (((v.w1 - v.w2)/(v.w2 - v.w3))*100).toFixed(2) : "" },
+        { id: "dd", label: "Dry Density γd (gm/cc)", type: "auto", fn: v => {
+          if (!v.vol || isNaN(v.wm_soil) || isNaN(v.wm) || !(v.w2 > v.w3) || isNaN(v.w1)) return "";
+          const bd = (v.wm_soil - v.wm)/v.vol;
+          const mc = ((v.w1 - v.w2)/(v.w2 - v.w3))*100;
+          return (bd / (1 + mc/100)).toFixed(3);
+        }}
+      ],
+      summaryFn: (trials, crit) => {
+        let bestMdd = -1, bestOmc = 0;
+        trials.forEach(v => {
+          if (v.vol && !isNaN(v.wm_soil) && !isNaN(v.wm) && v.w2 > v.w3 && !isNaN(v.w1)) {
+            const bd = (v.wm_soil - v.wm)/v.vol;
+            const mc = ((v.w1 - v.w2)/(v.w2 - v.w3))*100;
+            const dd = bd / (1 + mc/100);
+            if (dd > bestMdd) { bestMdd = dd; bestOmc = mc; }
+          }
+        });
+        if (bestMdd < 0) return null;
+        return { text: `Peak Lab MDD = ${bestMdd.toFixed(3)} gm/cc @ OMC = ${bestOmc.toFixed(2)}%`, pass: evaluateCriteria(bestMdd, crit) };
+      }
+    },
+    {
+      id: "soil_fdd",
+      name: "4. [Post-Compaction] Embankment Field Dry Density (FDD)",
+      proformaType: "multi_trial",
+      trialCount: 3,
+      duties: "Tier-1 EPC QC Eng (100%) → Tier-2 AE Field Eng (50% Witness) → Tier-3 CPWD JE (10-25% Check)",
+      criteriaOptions: [
+        {
+          id: "morth_300_2_emb95",
+          title: "Embankment Layers: Min Compaction ≥ 95.0% of Lab MDD (MoRTH Table 300-2)",
+          codeTable: "IS: 2720 (Part 28/29) & MoRTH Table 300-2",
+          detail: "MoRTH Table 300-2 के अनुसार सामान्य Embankment परतों के लिए न्यूनतम 95% Compaction अनिवार्य है। Frequency: 1 Set (3 Pits) / 1000 m²।",
+          mode: "min", min: 95.0, max: null
+        }
+      ],
+      rows: [
+        { id: "loc", label: "Chainage & Offset", type: "text", samples: ["0+020 LHS", "0+050 CL", "0+080 RHS"] },
+        { id: "ww", label: "Wet Soil Wt. Ww (gm)", type: "input", samples: [2165, 2190, 2175] },
+        { id: "vol", label: "Core / Pit Vol V (cc)", type: "input", samples: [1085, 1085, 1085] },
+        { id: "w1", label: "Can + Wet Soil W1 (gm)", type: "input", samples: [84.2, 85.0, 83.8] },
+        { id: "w2", label: "Can + Dry Soil W2 (gm)", type: "input", samples: [77.8, 78.6, 77.5] },
+        { id: "w3", label: "Empty Can W3 (gm)", type: "input", samples: [20.5, 20.8, 20.4] },
+        { id: "mc", label: "Field Moisture w (%)", type: "auto", fn: v => (v.w2 > v.w3 && !isNaN(v.w1)) ? (((v.w1 - v.w2)/(v.w2 - v.w3))*100).toFixed(2) : "" },
+        { id: "mdd", label: "Lab MDD (gm/cc)", type: "input", samples: [1.840, 1.840, 1.840] },
+        { id: "fdd", label: "FDD (gm/cc)", type: "auto", fn: v => {
+          if (!v.ww || !v.vol || !(v.w2 > v.w3) || isNaN(v.w1)) return "";
+          const mc = ((v.w1 - v.w2)/(v.w2 - v.w3))*100;
+          return ((v.ww / v.vol) / (1 + mc/100)).toFixed(3);
+        }},
+        { id: "cmp", label: "% Compaction (%)", type: "auto", fn: v => {
+          if (!v.ww || !v.vol || !v.mdd || !(v.w2 > v.w3) || isNaN(v.w1)) return "";
+          const mc = ((v.w1 - v.w2)/(v.w2 - v.w3))*100;
+          const fdd = (v.ww / v.vol) / (1 + mc/100);
+          return ((fdd / v.mdd) * 100).toFixed(2);
+        }}
+      ],
+      summaryFn: (trials, crit) => {
+        const cmps = [];
+        trials.forEach(v => {
+          if (v.ww && v.vol && v.mdd && v.w2 > v.w3 && !isNaN(v.w1)) {
+            const mc = ((v.w1 - v.w2)/(v.w2 - v.w3))*100;
+            const fdd = (v.ww / v.vol) / (1 + mc/100);
+            cmps.push((fdd / v.mdd) * 100);
+          }
+        });
+        if (!cmps.length) return null;
+        const avg = cmps.reduce((a,b)=>a+b,0)/cmps.length;
+        const minC = Math.min(...cmps);
+        return { text: `Avg Embankment Compaction = ${avg.toFixed(2)}% (Min Spot: ${minC.toFixed(2)}%)`, pass: evaluateCriteria(minC, crit) };
+      }
+    }
+  ],
+
+  SUBGRADE: [
+    {
+      id: "sg_cbr",
+      name: "1. [Lab] Subgrade CBR Test (4-Day Soaked @ 97% MDD)",
+      proformaType: "multi_trial",
+      trialCount: 3,
+      duties: "Tier-1 EPC Material Eng (100%) → Tier-2 AE Material Eng (100% Witness) → Tier-3 CPWD AE (Witness) → Tier-4 CPWD EE/PM (Final Approval)",
+      criteriaOptions: [
+        {
+          id: "irc37_cbr8",
+          title: "NH / SH Standard Design (IRC:37 & MoRTH Sec 305): Min CBR ≥ 8.0%",
+          codeTable: "IS: 2720 (Part 16), IRC:37 & MoRTH Sec 305",
+          detail: "IRC:37 व MoRTH Section 305 के अनुसार NH/SH के लिए Subgrade का 4-Day Soaked CBR न्यूनतम 8.0% (या Approved DPR Design CBR) होना चाहिए। Frequency: 1 Test / 3000 m³।",
+          mode: "min", min: 8.0, max: null
+        },
+        {
+          id: "irc37_cbr10",
+          title: "Expressway / Heavy Traffic (>50 MSA): Min CBR ≥ 10.0%",
+          codeTable: "IS: 2720 (Part 16) & IRC:37",
+          detail: "भारी यातायात कॉरिडोर हेतु डिजाइन Subgrade CBR न्यूनतम 10.0% लिया जाता है।",
+          mode: "min", min: 10.0, max: null
+        },
+        {
+          id: "irc_sp72_cbr5",
+          title: "Rural / MDR Low-Volume Road (IRC:SP:72): Min CBR ≥ 5.0%",
+          codeTable: "IS: 2720 (Part 16) & IRC:SP:72",
+          detail: "ग्रामीण एवं कम यातायात सड़कों (IRC:SP:72) के लिए न्यूनतम डिजाइन Subgrade CBR 5.0% स्वीकार्य है।",
+          mode: "min", min: 5.0, max: null
+        }
+      ],
+      rows: [
+        { id: "l25", label: "Proving Ring Load @ 2.5 mm (kg)", type: "input", samples: [138, 145, 142] },
+        { id: "l50", label: "Proving Ring Load @ 5.0 mm (kg)", type: "input", samples: [195, 205, 200] },
+        { id: "c25", label: "CBR @ 2.5 mm (%)", type: "auto", fn: v => !isNaN(v.l25) ? ((v.l25/1370)*100).toFixed(2) : "" },
+        { id: "c50", label: "CBR @ 5.0 mm (%)", type: "auto", fn: v => !isNaN(v.l50) ? ((v.l50/2055)*100).toFixed(2) : "" },
+        { id: "cbr", label: "Adopted CBR (%)", type: "auto", fn: v => (!isNaN(v.l25) || !isNaN(v.l50)) ? Math.max((v.l25||0)/1370*100, (v.l50||0)/2055*100).toFixed(2) : "" }
+      ],
+      summaryFn: (trials, crit) => {
+        const vals = trials.map(v => (!isNaN(v.l25) || !isNaN(v.l50)) ? Math.max((v.l25||0)/1370*100, (v.l50||0)/2055*100) : NaN).filter(x => !isNaN(x));
+        if (!vals.length) return null;
+        const avg = vals.reduce((a,b)=>a+b,0)/vals.length;
+        return { text: `Average Subgrade CBR = ${avg.toFixed(2)} %`, pass: evaluateCriteria(avg, crit) };
+      }
+    },
+    {
+      id: "sg_fdd",
+      name: "2. [Post-Compaction] Subgrade Field Dry Density (FDD)",
+      proformaType: "multi_trial",
+      trialCount: 3,
+      duties: "Tier-1 EPC QC Eng (100%) → Tier-2 AE Field Eng (50% Witness) → Tier-3 CPWD JE (10-25% Check) & CPWD AE (Hold Release)",
+      criteriaOptions: [
+        {
+          id: "morth_300_2_sg97",
+          title: "Subgrade Top 500mm: Min Compaction ≥ 97.0% of Lab MDD (MoRTH Table 300-2)",
+          codeTable: "IS: 2720 (Part 28/29) & MoRTH Table 300-2",
+          detail: "MoRTH Table 300-2 के अनुसार Subgrade के लिए न्यूनतम 97% Relative Compaction अनिवार्य है। Frequency: 1 Set (3 Pits) / 500 m²।",
+          mode: "min", min: 97.0, max: null
+        }
+      ],
+      rows: [
+        { id: "loc", label: "Chainage & Offset", type: "text", samples: ["0+020 LHS", "0+050 CL", "0+080 RHS"] },
+        { id: "ww", label: "Wet Soil Wt. Ww (gm)", type: "input", samples: [2210, 2225, 2205] },
+        { id: "vol", label: "Hole/Core Vol V (cc)", type: "input", samples: [1085, 1085, 1085] },
+        { id: "w1", label: "Can + Wet Soil W1 (gm)", type: "input", samples: [82.5, 83.0, 82.0] },
+        { id: "w2", label: "Can + Dry Soil W2 (gm)", type: "input", samples: [76.4, 76.9, 76.0] },
+        { id: "w3", label: "Empty Can W3 (gm)", type: "input", samples: [20.5, 20.5, 20.5] },
+        { id: "mc", label: "Field Moisture w (%)", type: "auto", fn: v => (v.w2 > v.w3 && !isNaN(v.w1)) ? (((v.w1 - v.w2)/(v.w2 - v.w3))*100).toFixed(2) : "" },
+        { id: "mdd", label: "Lab MDD (gm/cc)", type: "input", samples: [1.840, 1.840, 1.840] },
+        { id: "fdd", label: "FDD (gm/cc)", type: "auto", fn: v => {
+          if (!v.ww || !v.vol || !(v.w2 > v.w3) || isNaN(v.w1)) return "";
+          const mc = ((v.w1 - v.w2)/(v.w2 - v.w3))*100;
+          return ((v.ww / v.vol) / (1 + mc/100)).toFixed(3);
+        }},
+        { id: "cmp", label: "% Compaction (%)", type: "auto", fn: v => {
+          if (!v.ww || !v.vol || !v.mdd || !(v.w2 > v.w3) || isNaN(v.w1)) return "";
+          const mc = ((v.w1 - v.w2)/(v.w2 - v.w3))*100;
+          const fdd = (v.ww / v.vol) / (1 + mc/100);
+          return ((fdd / v.mdd) * 100).toFixed(2);
+        }}
+      ],
+      summaryFn: (trials, crit) => {
+        const cmps = [];
+        trials.forEach(v => {
+          if (v.ww && v.vol && v.mdd && v.w2 > v.w3 && !isNaN(v.w1)) {
+            const mc = ((v.w1 - v.w2)/(v.w2 - v.w3))*100;
+            const fdd = (v.ww / v.vol) / (1 + mc/100);
+            cmps.push((fdd / v.mdd) * 100);
+          }
+        });
+        if (!cmps.length) return null;
+        const avg = cmps.reduce((a,b)=>a+b,0)/cmps.length;
+        const minC = Math.min(...cmps);
+        return { text: `Avg Subgrade Compaction = ${avg.toFixed(2)}% (Min Spot: ${minC.toFixed(2)}%)`, pass: evaluateCriteria(minC, crit) };
+      }
+    }
+  ],
+
+  GSB: [
+    {
+      id: "gsb_gradation",
+      name: "1. [Source/Lab] GSB Sieve Analysis / Gradation (MoRTH Table 400-1)",
+      proformaType: "sieve_sheet",
+      duties: "Tier-1 EPC Lab Tech (100%) → Tier-2 AE Material Eng (25% Check) → Tier-3 CPWD JE (10% Check)",
+      criteriaOptions: [
+        {
+          id: "morth_400_1_gr1",
+          title: "GSB Grading-I (MoRTH Table 400-1): 75mm Max, 75µ ≤ 5%",
+          codeTable: "IS: 2386 (Part 1) & MoRTH 5th Rev Table 400-1 (Grading-I)",
+          detail: "MoRTH Table 400-1 (Grading-I): 75mm (100%), 53mm (80-100%), 26.5mm (55-90%), 9.5mm (35-65%), 4.75mm (25-55%), 2.36mm (20-40%), 0.425mm (10-15%), 0.075mm (<5%)। Frequency: 1 Test / 400 m³।",
+          mode: "max", min: null, max: 5.0,
+          sieves: [
+            { size: "75.0 mm", min: 100, max: 100, sampleRet: 0 },
+            { size: "53.0 mm", min: 80, max: 100, sampleRet: 750 },
+            { size: "26.5 mm", min: 55, max: 90, sampleRet: 1850 },
+            { size: "9.50 mm", min: 35, max: 65, sampleRet: 2400 },
+            { size: "4.75 mm", min: 25, max: 55, sampleRet: 1200 },
+            { size: "2.36 mm", min: 20, max: 40, sampleRet: 1050 },
+            { size: "0.425 mm", min: 10, max: 15, sampleRet: 1450 },
+            { size: "0.075 mm", min: 0, max: 5, sampleRet: 950 }
+          ]
+        },
+        {
+          id: "morth_400_1_gr2",
+          title: "GSB Grading-II (MoRTH Table 400-1): 53mm Max, 75µ ≤ 5%",
+          codeTable: "IS: 2386 (Part 1) & MoRTH 5th Rev Table 400-1 (Grading-II)",
+          detail: "MoRTH Table 400-1 (Grading-II): 53mm (100%), 26.5mm (70-100%), 9.5mm (50-80%), 4.75mm (40-65%), 2.36mm (30-50%), 0.425mm (10-15%), 0.075mm (<5%)।",
+          mode: "max", min: null, max: 5.0,
+          sieves: [
+            { size: "53.0 mm", min: 100, max: 100, sampleRet: 0 },
+            { size: "26.5 mm", min: 70, max: 100, sampleRet: 1500 },
+            { size: "9.50 mm", min: 50, max: 80, sampleRet: 2000 },
+            { size: "4.75 mm", min: 40, max: 65, sampleRet: 1300 },
+            { size: "2.36 mm", min: 30, max: 50, sampleRet: 1200 },
+            { size: "0.425 mm", min: 10, max: 15, sampleRet: 2700 },
+            { size: "0.075 mm", min: 0, max: 5, sampleRet: 950 }
+          ]
+        },
+        {
+          id: "morth_400_1_gr5",
+          title: "GSB Grading-V — Drainage Layer (MoRTH Table 400-1): 75µ ≤ 2%",
+          codeTable: "IS: 2386 (Part 1) & MoRTH 5th Rev Table 400-1 (Grading-V)",
+          detail: "MoRTH Table 400-1 (Grading-V — Drainage Layer): 75mm (100%), 53mm (80-100%), 26.5mm (55-90%), 9.5mm (35-65%), 4.75mm (25-50%), 2.36mm (10-20%), 0.425mm (0-5%), 0.075mm (0-2%)।",
+          mode: "max", min: null, max: 2.0,
+          sieves: [
+            { size: "75.0 mm", min: 100, max: 100, sampleRet: 0 },
+            { size: "53.0 mm", min: 80, max: 100, sampleRet: 800 },
+            { size: "26.5 mm", min: 55, max: 90, sampleRet: 2000 },
+            { size: "9.50 mm", min: 35, max: 65, sampleRet: 2400 },
+            { size: "4.75 mm", min: 25, max: 50, sampleRet: 1300 },
+            { size: "2.36 mm", min: 10, max: 20, sampleRet: 1900 },
+            { size: "0.425 mm", min: 0, max: 5, sampleRet: 1300 },
+            { size: "0.075 mm", min: 0, max: 2, sampleRet: 200 }
+          ]
+        }
+      ],
+      sampleTotalWt: 10000
+    },
+    {
+      id: "gsb_aiv",
+      name: "2. [Source/Lab] GSB Aggregate Impact Value (AIV)",
+      proformaType: "multi_trial",
+      trialCount: 3,
+      duties: "Tier-1 EPC Lab Tech (100%) → Tier-2 AE Material Eng (25% Check) → Tier-3 CPWD AE (10% Check)",
+      criteriaOptions: [
+        {
+          id: "morth_400_2_aiv40",
+          title: "GSB Aggregate Impact Value: Max AIV ≤ 40.0% (MoRTH Table 400-2)",
+          codeTable: "IS: 2386 (Part 4) & MoRTH Table 400-2",
+          detail: "MoRTH Table 400-2 के अनुसार Granular Sub-Base (GSB) एग्रीगेट की AIV अधिकतम 40% होनी चाहिए। Frequency: 1 Test / 1000 m³।",
+          mode: "max", min: null, max: 40.0
+        }
+      ],
+      rows: [
+        { id: "w1", label: "Oven Dry Sample Wt. W1 (gm)", type: "input", samples: [352.0, 349.5, 354.0] },
+        { id: "w2", label: "Passing 2.36 mm Fines W2 (gm)", type: "input", samples: [76.9, 74.2, 78.5] },
+        { id: "aiv", label: "AIV = (W2 / W1) × 100 (%)", type: "auto", fn: v => (v.w1 && !isNaN(v.w2)) ? ((v.w2/v.w1)*100).toFixed(2) : "" }
+      ],
+      summaryFn: (trials, crit) => {
+        const vals = trials.map(v => (v.w1 && !isNaN(v.w2)) ? (v.w2/v.w1)*100 : NaN).filter(x => !isNaN(x));
+        if (!vals.length) return null;
+        const avg = vals.reduce((a,b)=>a+b,0)/vals.length;
+        return { text: `Average GSB AIV = ${avg.toFixed(2)} %`, pass: evaluateCriteria(avg, crit) };
+      }
+    },
+    {
+      id: "gsb_wa",
+      name: "3. [Source/Lab] GSB Water Absorption Test",
+      proformaType: "multi_trial",
+      trialCount: 2,
+      duties: "Tier-1 EPC Lab Tech (100%) → Tier-2 AE Material Eng (25% Check) → Tier-3 CPWD AE (10% Check)",
+      criteriaOptions: [
+        {
+          id: "morth_401_wa2",
+          title: "GSB Water Absorption: Max ≤ 2.0% (MoRTH Sec 401.2.2)",
+          codeTable: "IS: 2386 (Part 3) & MoRTH Sec 401.2.2",
+          detail: "MoRTH Section 401.2.2 के अनुसार यदि Water Absorption 2% से अधिक है, तो 10% Fines Value (Wet ≥ 50 kN) परीक्षण करना अनिवार्य है।",
+          mode: "max", min: null, max: 2.0
+        }
+      ],
+      rows: [
+        { id: "w1", label: "Saturated Surface Dry (SSD) Wt. W1 (gm)", type: "input", samples: [2024.0, 2021.0] },
+        { id: "w2", label: "Oven Dry Wt. W2 (gm)", type: "input", samples: [2000.0, 1998.0] },
+        { id: "wa", label: "Water Absorption = [(W1 - W2)/W2] × 100 (%)", type: "auto", fn: v => (v.w2 && !isNaN(v.w1)) ? (((v.w1 - v.w2)/v.w2)*100).toFixed(2) : "" }
+      ],
+      summaryFn: (trials, crit) => {
+        const vals = trials.map(v => (v.w2 && !isNaN(v.w1)) ? ((v.w1 - v.w2)/v.w2)*100 : NaN).filter(x => !isNaN(x));
+        if (!vals.length) return null;
+        const avg = vals.reduce((a,b)=>a+b,0)/vals.length;
+        return { text: `Average Water Absorption = ${avg.toFixed(2)} %`, pass: evaluateCriteria(avg, crit) };
+      }
+    },
+    {
+      id: "gsb_cbr",
+      name: "4. [Mix Design/Lab] GSB CBR Test (4-Day Soaked @ 98% MDD)",
+      proformaType: "multi_trial",
+      trialCount: 3,
+      duties: "Tier-1 EPC Material Eng (100%) → Tier-2 AE Material Eng (100% Witness) → Tier-4 CPWD EE/PM (JMF Final Approval)",
+      criteriaOptions: [
+        {
+          id: "morth_400_2_cbr30",
+          title: "GSB Soaked CBR: Min ≥ 30.0% (MoRTH Table 400-2)",
+          codeTable: "IS: 2720 (Part 16) & MoRTH Table 400-2",
+          detail: "MoRTH Table 400-2 के अनुसार GSB सामग्री का 4-Day Soaked CBR न्यूनतम 30% होना आवश्यक है।",
+          mode: "min", min: 30.0, max: null
+        }
+      ],
+      rows: [
+        { id: "l25", label: "Load @ 2.5 mm (kg)", type: "input", samples: [540, 565, 555] },
+        { id: "l50", label: "Load @ 5.0 mm (kg)", type: "input", samples: [770, 795, 785] },
+        { id: "cbr", label: "Adopted CBR (%)", type: "auto", fn: v => (!isNaN(v.l25) || !isNaN(v.l50)) ? Math.max((v.l25||0)/1370*100, (v.l50||0)/2055*100).toFixed(2) : "" }
+      ],
+      summaryFn: (trials, crit) => {
+        const vals = trials.map(v => (!isNaN(v.l25) || !isNaN(v.l50)) ? Math.max((v.l25||0)/1370*100, (v.l50||0)/2055*100) : NaN).filter(x => !isNaN(x));
+        if (!vals.length) return null;
+        const avg = vals.reduce((a,b)=>a+b,0)/vals.length;
+        return { text: `Average GSB CBR = ${avg.toFixed(2)} %`, pass: evaluateCriteria(avg, crit) };
+      }
+    },
+    {
+      id: "gsb_fdd",
+      name: "5. [Post-Compaction] GSB Field Dry Density (Sand Replacement)",
+      proformaType: "multi_trial",
+      trialCount: 3,
+      duties: "Tier-1 EPC QC Eng (100%) → Tier-2 AE Field Eng (50% Witness) → Tier-3 CPWD JE (10-25% Check) & CPWD AE (Hold Release before WMM)",
+      criteriaOptions: [
+        {
+          id: "morth_401_fdd98",
+          title: "GSB Compaction: Min ≥ 98.0% of Lab MDD (MoRTH Sec 401.3.2 & Table 900-3)",
+          codeTable: "IS: 2720 (Part 28) & MoRTH Table 900-3",
+          detail: "MoRTH Section 401.3.2 तथा Table 900-3 के अनुसार GSB की Field Dry Density कम से कम 98% of Lab MDD होनी चाहिए। Frequency: 1 Set (3 Pits) / 1000 m²।",
+          mode: "min", min: 98.0, max: null
+        }
+      ],
+      rows: [
+        { id: "loc", label: "Chainage & Offset", type: "text", samples: ["0+020 LHS", "0+050 CL", "0+080 RHS"] },
+        { id: "ww", label: "Wet GSB Excavated Ww (gm)", type: "input", samples: [6160, 6210, 6185] },
+        { id: "w_before", label: "Cylinder + Sand Before W1 (gm)", type: "input", samples: [9500, 9500, 9500] },
+        { id: "w_after", label: "Cylinder + Sand After W2 (gm)", type: "input", samples: [5320, 5290, 5305] },
+        { id: "w_cone", label: "Sand in Cone Wc (gm)", type: "input", samples: [430, 430, 430] },
+        { id: "ws", label: "Sand in Pit Ws = (W1 - W2 - Wc) (gm)", type: "auto", fn: v => (!isNaN(v.w_before) && !isNaN(v.w_after) && !isNaN(v.w_cone)) ? (v.w_before - v.w_after - v.w_cone).toFixed(1) : "" },
+        { id: "gs", label: "Sand Bulk Density γs (gm/cc)", type: "input", samples: [1.440, 1.440, 1.440] },
+        { id: "mc", label: "Field Moisture w (%)", type: "input", samples: [6.20, 6.15, 6.25] },
+        { id: "mdd", label: "Lab MDD (gm/cc)", type: "input", samples: [2.255, 2.255, 2.255] },
+        { id: "fdd", label: "FDD (gm/cc)", type: "auto", fn: v => {
+          if (!v.ww || !v.gs || isNaN(v.w_before) || isNaN(v.w_after) || isNaN(v.w_cone) || isNaN(v.mc)) return "";
+          const ws = v.w_before - v.w_after - v.w_cone;
+          if (ws <= 0) return "";
+          return ((v.ww / (ws / v.gs)) / (1 + v.mc/100)).toFixed(3);
+        }},
+        { id: "cmp", label: "% Compaction (%)", type: "auto", fn: v => {
+          if (!v.ww || !v.gs || !v.mdd || isNaN(v.w_before) || isNaN(v.w_after) || isNaN(v.w_cone) || isNaN(v.mc)) return "";
+          const ws = v.w_before - v.w_after - v.w_cone;
+          if (ws <= 0) return "";
+          const fdd = (v.ww / (ws / v.gs)) / (1 + v.mc/100);
+          return ((fdd / v.mdd) * 100).toFixed(2);
+        }}
+      ],
+      summaryFn: (trials, crit) => {
+        const cmps = [];
+        trials.forEach(v => {
+          if (v.ww && v.gs && v.mdd && !isNaN(v.w_before) && !isNaN(v.w_after) && !isNaN(v.w_cone) && !isNaN(v.mc)) {
+            const ws = v.w_before - v.w_after - v.w_cone;
+            if (ws > 0) {
+              const fdd = (v.ww / (ws / v.gs)) / (1 + v.mc/100);
+              cmps.push((fdd / v.mdd) * 100);
+            }
+          }
+        });
+        if (!cmps.length) return null;
+        const avg = cmps.reduce((a,b)=>a+b,0)/cmps.length;
+        const minC = Math.min(...cmps);
+        return { text: `Avg GSB Compaction = ${avg.toFixed(2)}% (Min Pit: ${minC.toFixed(2)}%)`, pass: evaluateCriteria(minC, crit) };
+      }
+    }
+  ],
+
+  WMM: [
+    {
+      id: "wmm_gradation",
+      name: "1. [Source/Lab] WMM Sieve Analysis / Gradation (MoRTH Table 400-13)",
+      proformaType: "sieve_sheet",
+      duties: "Tier-1 EPC Lab Tech (100%) → Tier-2 AE Material Eng (25% Check) → Tier-3 CPWD JE (10% Check)",
+      criteriaOptions: [
+        {
+          id: "morth_400_13_wmm",
+          title: "WMM Grading (MoRTH Table 400-13): 53mm (100%), 75µ (0–5%)",
+          codeTable: "IS: 2386 (Part 1) & MoRTH 5th Rev Table 400-13",
+          detail: "MoRTH Table 400-13: 53mm (100%), 45mm (95-100%), 22.4mm (60-80%), 11.2mm (40-60%), 4.75mm (25-40%), 2.36mm (15-30%), 0.60mm (8-22%), 0.075mm (0-5%)। Frequency: 1 Test / 200 m³।",
+          mode: "max", min: null, max: 5.0,
+          sieves: [
+            { size: "53.0 mm", min: 100, max: 100, sampleRet: 0 },
+            { size: "45.0 mm", min: 95, max: 100, sampleRet: 200 },
+            { size: "22.4 mm", min: 60, max: 80, sampleRet: 2600 },
+            { size: "11.2 mm", min: 40, max: 60, sampleRet: 2000 },
+            { size: "4.75 mm", min: 25, max: 40, sampleRet: 1900 },
+            { size: "2.36 mm", min: 15, max: 30, sampleRet: 1000 },
+            { size: "0.600 mm", min: 8, max: 22, sampleRet: 900 },
+            { size: "0.075 mm", min: 0, max: 5, sampleRet: 1050 }
+          ]
+        }
+      ],
+      sampleTotalWt: 10000
+    },
+    {
+      id: "wmm_aiv",
+      name: "2. [Source/Lab] WMM Aggregate Impact Value (AIV)",
+      proformaType: "multi_trial",
+      trialCount: 3,
+      duties: "Tier-1 EPC Lab Tech (100%) → Tier-2 AE Material Eng (25% Check) → Tier-3 CPWD AE (10% Check)",
+      criteriaOptions: [
+        {
+          id: "morth_400_12_aiv30",
+          title: "WMM AIV: Max ≤ 30.0% (MoRTH Table 400-12)",
+          codeTable: "IS: 2386 (Part 4) & MoRTH Table 400-12",
+          detail: "MoRTH Table 400-12 के अनुसार Wet Mix Macadam (WMM) हेतु AIV अधिकतम 30% होनी चाहिए। Frequency: 1 Test / 1000 m³।",
+          mode: "max", min: null, max: 30.0
+        }
+      ],
+      rows: [
+        { id: "w1", label: "Sample Wt. W1 (gm)", type: "input", samples: [350.0, 352.0, 348.5] },
+        { id: "w2", label: "Passing 2.36 mm Fines W2 (gm)", type: "input", samples: [64.4, 66.0, 63.8] },
+        { id: "aiv", label: "AIV = (W2 / W1) × 100 (%)", type: "auto", fn: v => (v.w1 && !isNaN(v.w2)) ? ((v.w2/v.w1)*100).toFixed(2) : "" }
+      ],
+      summaryFn: (trials, crit) => {
+        const vals = trials.map(v => (v.w1 && !isNaN(v.w2)) ? (v.w2/v.w1)*100 : NaN).filter(x => !isNaN(x));
+        if (!vals.length) return null;
+        const avg = vals.reduce((a,b)=>a+b,0)/vals.length;
+        return { text: `Average WMM AIV = ${avg.toFixed(2)} %`, pass: evaluateCriteria(avg, crit) };
+      }
+    },
+    {
+      id: "wmm_fiei",
+      name: "3. [Source/Lab] Combined Flakiness & Elongation Index (FI + EI)",
+      proformaType: "multi_trial",
+      trialCount: 2,
+      duties: "Tier-1 EPC Lab Tech (100%) → Tier-2 AE Material Eng (25% Check) → Tier-3 CPWD JE (10% Check)",
+      criteriaOptions: [
+        {
+          id: "morth_400_12_fiei35",
+          title: "WMM Combined FI + EI: Max ≤ 35.0% (MoRTH Table 400-12)",
+          codeTable: "IS: 2386 (Part 1) & MoRTH Table 400-12",
+          detail: "MoRTH Table 400-12 के अनुसार WMM एग्रीगेट का Combined Flakiness & Elongation Index अधिकतम 35% होना चाहिए। Frequency: 1 Test / 500 m³।",
+          mode: "max", min: null, max: 35.0
+        }
+      ],
+      rows: [
+        { id: "w_tot", label: "Total Sample Wt. W (gm)", type: "input", samples: [2500, 2500] },
+        { id: "w_flk", label: "Passing Thickness Gauge W1 (gm)", type: "input", samples: [280, 295] },
+        { id: "w_elg", label: "Retained on Length Gauge W2 (gm)", type: "input", samples: [332, 320] },
+        { id: "fi", label: "Flakiness Index FI (%)", type: "auto", fn: v => (v.w_tot && !isNaN(v.w_flk)) ? ((v.w_flk/v.w_tot)*100).toFixed(2) : "" },
+        { id: "ei", label: "Elongation Index EI (%)", type: "auto", fn: v => (v.w_tot && !isNaN(v.w_elg)) ? ((v.w_elg/v.w_tot)*100).toFixed(2) : "" },
+        { id: "comb", label: "Combined FI + EI (%)", type: "auto", fn: v => (v.w_tot && !isNaN(v.w_flk) && !isNaN(v.w_elg)) ? (((v.w_flk + v.w_elg)/v.w_tot)*100).toFixed(2) : "" }
+      ],
+      summaryFn: (trials, crit) => {
+        const vals = trials.map(v => (v.w_tot && !isNaN(v.w_flk) && !isNaN(v.w_elg)) ? ((v.w_flk + v.w_elg)/v.w_tot)*100 : NaN).filter(x => !isNaN(x));
+        if (!vals.length) return null;
+        const avg = vals.reduce((a,b)=>a+b,0)/vals.length;
+        return { text: `Average Combined FI + EI = ${avg.toFixed(2)} %`, pass: evaluateCriteria(avg, crit) };
+      }
+    },
+    {
+      id: "wmm_fdd",
+      name: "4. [Post-Compaction] WMM Field Dry Density (Sand Replacement)",
+      proformaType: "multi_trial",
+      trialCount: 3,
+      duties: "Tier-1 EPC QC Eng (100%) → Tier-2 AE Field Eng (50% Witness) → Tier-3 CPWD JE (10-25% Check) & CPWD AE (Hold Release before Prime Coat)",
+      criteriaOptions: [
+        {
+          id: "morth_406_fdd98",
+          title: "WMM Compaction: Min ≥ 98.0% of Lab MDD (MoRTH Sec 406.3.5 & Table 900-3)",
+          codeTable: "IS: 2720 (Part 28) & MoRTH Table 900-3",
+          detail: "MoRTH Section 406.3.5 व Table 900-3 के अनुसार WMM की Field Dry Density कम से कम 98% of Lab MDD होनी चाहिए। Frequency: 1 Set (3 Pits) / 1000 m²।",
+          mode: "min", min: 98.0, max: null
+        }
+      ],
+      rows: [
+        { id: "loc", label: "Chainage & Offset", type: "text", samples: ["0+020 LHS", "0+050 CL", "0+080 RHS"] },
+        { id: "ww", label: "Wet WMM from Pit Ww (gm)", type: "input", samples: [6290, 6320, 6305] },
+        { id: "ws", label: "Sand in Pit Ws (gm)", type: "input", samples: [3780, 3790, 3785] },
+        { id: "gs", label: "Sand Density γs (gm/cc)", type: "input", samples: [1.440, 1.440, 1.440] },
+        { id: "mc", label: "Field Moisture w (%)", type: "input", samples: [5.20, 5.15, 5.25] },
+        { id: "mdd", label: "Lab MDD (gm/cc)", type: "input", samples: [2.310, 2.310, 2.310] },
+        { id: "fdd", label: "FDD (gm/cc)", type: "auto", fn: v => (v.ww && v.ws && v.gs && !isNaN(v.mc)) ? ((v.ww/(v.ws/v.gs))/(1 + v.mc/100)).toFixed(3) : "" },
+        { id: "cmp", label: "% Compaction (%)", type: "auto", fn: v => (v.ww && v.ws && v.gs && v.mdd && !isNaN(v.mc)) ? ((((v.ww/(v.ws/v.gs))/(1 + v.mc/100))/v.mdd)*100).toFixed(2) : "" }
+      ],
+      summaryFn: (trials, crit) => {
+        const cmps = [];
+        trials.forEach(v => {
+          if (v.ww && v.ws && v.gs && v.mdd && !isNaN(v.mc)) {
+            const fdd = (v.ww/(v.ws/v.gs))/(1 + v.mc/100);
+            cmps.push((fdd/v.mdd)*100);
+          }
+        });
+        if (!cmps.length) return null;
+        const avg = cmps.reduce((a,b)=>a+b,0)/cmps.length;
+        const minC = Math.min(...cmps);
+        return { text: `Avg WMM Compaction = ${avg.toFixed(2)}% (Min Pit: ${minC.toFixed(2)}%)`, pass: evaluateCriteria(minC, crit) };
+      }
+    }
+  ],
+
+  PRIME: [
+    {
+      id: "prm_tray",
+      name: "1. [Field] Prime Coat / Tack Coat Rate of Spread (Tray Test)",
+      proformaType: "multi_trial",
+      trialCount: 3,
+      duties: "Tier-1 EPC QC Eng (100%) → Tier-2 AE Field Eng (50% Witness) → Tier-3 CPWD JE (10-25% Check) & CPWD AE (Clearance before DBM)",
+      criteriaOptions: [
+        {
+          id: "morth_502_prime_low",
+          title: "Prime Coat on Low Porosity Surface (WMM): 0.70 – 1.00 kg/m² (MoRTH Table 500-1)",
+          codeTable: "IS: 8887 & MoRTH 5th Rev Table 500-1",
+          detail: "MoRTH Table 500-1 के अनुसार WMM सतह पर SS-1 Emulsion Prime Coat की स्प्रे दर 0.70–1.00 kg/m² होनी चाहिए। Frequency: 2 Tests / Day (3 Trays per test)।",
+          mode: "range", min: 0.70, max: 1.00
+        },
+        {
+          id: "morth_503_tack_bit",
+          title: "Tack Coat on Bituminous Surface (DBM to BC): 0.20 – 0.30 kg/m² (MoRTH Table 500-5)",
+          codeTable: "IS: 8887 & MoRTH 5th Rev Table 500-5",
+          detail: "MoRTH Table 500-5 के अनुसार Bituminous सतह (DBM के ऊपर BC) पर RS-1 Tack Coat स्प्रे दर 0.20–0.30 kg/m² होनी चाहिए।",
+          mode: "range", min: 0.20, max: 0.30
+        },
+        {
+          id: "morth_503_tack_primed",
+          title: "Tack Coat on Primed WMM Surface (WMM to DBM): 0.25 – 0.35 kg/m² (MoRTH Table 500-5)",
+          codeTable: "IS: 8887 & MoRTH 5th Rev Table 500-5",
+          detail: "MoRTH Table 500-5 के अनुसार Primed Granular सतह (Primed WMM के ऊपर DBM) पर Tack Coat स्प्रे दर 0.25–0.35 kg/m² होनी चाहिए।",
+          mode: "range", min: 0.25, max: 0.35
+        }
+      ],
+      rows: [
+        { id: "loc", label: "Chainage & Offset", type: "text", samples: ["0+020 LHS", "0+050 CL", "0+080 RHS"] },
+        { id: "w1", label: "Empty Tray Wt. W1 (gm)", type: "input", samples: [310.0, 312.0, 308.0] },
+        { id: "w2", label: "Tray + Sprayed Emulsion W2 (gm)", type: "input", samples: [344.0, 346.0, 342.0] },
+        { id: "area", label: "Tray Area A (m²)", type: "input", samples: [0.04, 0.04, 0.04] },
+        { id: "rate", label: "Rate of Spread = [(W2 - W1)/1000] / A (kg/m²)", type: "auto", fn: v => (v.area && !isNaN(v.w1) && !isNaN(v.w2)) ? (((v.w2 - v.w1)/1000)/v.area).toFixed(3) : "" }
+      ],
+      summaryFn: (trials, crit) => {
+        const vals = trials.map(v => (v.area && !isNaN(v.w1) && !isNaN(v.w2)) ? ((v.w2 - v.w1)/1000)/v.area : NaN).filter(x => !isNaN(x));
+        if (!vals.length) return null;
+        const avg = vals.reduce((a,b)=>a+b,0)/vals.length;
+        return { text: `Average Spread Rate = ${avg.toFixed(3)} kg/m² (${vals.length} Trays)`, pass: evaluateCriteria(avg, crit) };
+      }
+    }
+  ],
+
+  DBM: [
+    {
+      id: "dbm_gradation",
+      name: "1. [Plant/Lab] DBM Combined Aggregate Gradation (MoRTH Table 500-10)",
+      proformaType: "sieve_sheet",
+      duties: "Tier-1 EPC Lab Tech (100%) → Tier-2 AE Material Eng (50% Check) → Tier-3 CPWD JE (10-25% Check)",
+      criteriaOptions: [
+        {
+          id: "morth_500_10_gr1",
+          title: "DBM Grading-1 (75–100 mm Thick, 37.5mm Nominal): MoRTH Table 500-10",
+          codeTable: "MoRTH 5th Rev Sec 505 & Table 500-10 (Grading-1)",
+          detail: "MoRTH Table 500-10 (Grading-1): 45mm (100%), 37.5mm (95-100%), 26.5mm (63-93%), 13.2mm (55-75%), 4.75mm (38-54%), 2.36mm (28-42%), 0.30mm (7-21%), 0.075mm (2-8%)।",
+          mode: "range", min: 2, max: 8,
+          sieves: [
+            { size: "45.0 mm", min: 100, max: 100, sampleRet: 0 },
+            { size: "37.5 mm", min: 95, max: 100, sampleRet: 150 },
+            { size: "26.5 mm", min: 63, max: 93, sampleRet: 950 },
+            { size: "13.2 mm", min: 55, max: 75, sampleRet: 650 },
+            { size: "4.75 mm", min: 38, max: 54, sampleRet: 950 },
+            { size: "2.36 mm", min: 28, max: 42, sampleRet: 600 },
+            { size: "0.300 mm", min: 7, max: 21, sampleRet: 1000 },
+            { size: "0.075 mm", min: 2, max: 8, sampleRet: 450 }
+          ]
+        },
+        {
+          id: "morth_500_10_gr2",
+          title: "DBM Grading-2 (50–75 mm Thick, 26.5mm Nominal): MoRTH Table 500-10",
+          codeTable: "MoRTH 5th Rev Sec 505 & Table 500-10 (Grading-2)",
+          detail: "MoRTH Table 500-10 (Grading-2): 37.5mm (100%), 26.5mm (90-100%), 19mm (71-95%), 13.2mm (56-80%), 4.75mm (38-54%), 2.36mm (28-42%), 0.30mm (7-21%), 0.075mm (2-8%)।",
+          mode: "range", min: 2, max: 8,
+          sieves: [
+            { size: "37.5 mm", min: 100, max: 100, sampleRet: 0 },
+            { size: "26.5 mm", min: 90, max: 100, sampleRet: 250 },
+            { size: "19.0 mm", min: 71, max: 95, sampleRet: 650 },
+            { size: "13.2 mm", min: 56, max: 80, sampleRet: 700 },
+            { size: "4.75 mm", min: 38, max: 54, sampleRet: 1100 },
+            { size: "2.36 mm", min: 28, max: 42, sampleRet: 550 },
+            { size: "0.300 mm", min: 7, max: 21, sampleRet: 1050 },
+            { size: "0.075 mm", min: 2, max: 8, sampleRet: 450 }
+          ]
+        }
+      ],
+      sampleTotalWt: 5000
+    },
+    {
+      id: "dbm_ext",
+      name: "2. [Plant/Mix] DBM Bitumen Extraction Content",
+      proformaType: "multi_trial",
+      trialCount: 2,
+      duties: "Tier-1 EPC Lab Tech (100%) → Tier-2 AE Material Eng (50% Check) → Tier-3 CPWD JE (10-25% Check)",
+      criteriaOptions: [
+        {
+          id: "morth_500_10_dbm_gr1_bit",
+          title: "DBM Grading-1 Min Bitumen ≥ 4.0% (JMF ±0.30%, Table 500-10 & 900-4)",
+          codeTable: "IRC:SP:11 / ASTM D2172 & MoRTH Table 500-10",
+          detail: "MoRTH Table 500-10: DBM Grading-1 के लिए न्यूनतम बाइंडर 4.0% (JMF ±0.30% सहनशीलता) निर्धारित है। Frequency: 2 Tests / Day।",
+          mode: "range", min: 4.00, max: 4.80
+        },
+        {
+          id: "morth_500_10_dbm_gr2_bit",
+          title: "DBM Grading-2 Min Bitumen ≥ 4.5% (JMF ±0.30%, Table 500-10 & 900-4)",
+          codeTable: "IRC:SP:11 / ASTM D2172 & MoRTH Table 500-10",
+          detail: "MoRTH Table 500-10: DBM Grading-2 के लिए न्यूनतम बाइंडर 4.5% (4.20%–4.80%) निर्धारित है।",
+          mode: "range", min: 4.20, max: 4.80
+        }
+      ],
+      rows: [
+        { id: "w1", label: "Total DBM Mix Wt. W1 (gm)", type: "input", samples: [1000.0, 1000.0] },
+        { id: "w2", label: "Extracted Dry Aggregate W2 (gm)", type: "input", samples: [951.2, 950.8] },
+        { id: "f1", label: "Filter Paper Initial Wt. F1 (gm)", type: "input", samples: [12.4, 12.5] },
+        { id: "f2", label: "Filter Paper Final Wt. F2 (gm)", type: "input", samples: [16.0, 16.2] },
+        { id: "w3", label: "Fines in Filter W3 = (F2 - F1) (gm)", type: "auto", fn: v => (!isNaN(v.f1) && !isNaN(v.f2)) ? (v.f2 - v.f1).toFixed(2) : "" },
+        { id: "bit", label: "Bitumen Content (%)", type: "auto", fn: v => {
+          if (!v.w1 || isNaN(v.w2) || isNaN(v.f1) || isNaN(v.f2)) return "";
+          const w3 = v.f2 - v.f1;
+          return (((v.w1 - v.w2 - w3)/v.w1)*100).toFixed(2);
+        }}
+      ],
+      summaryFn: (trials, crit) => {
+        const vals = trials.map(v => {
+          if (!v.w1 || isNaN(v.w2) || isNaN(v.f1) || isNaN(v.f2)) return NaN;
+          const w3 = v.f2 - v.f1;
+          return ((v.w1 - v.w2 - w3)/v.w1)*100;
+        }).filter(x => !isNaN(x));
+        if (!vals.length) return null;
+        const avg = vals.reduce((a,b)=>a+b,0)/vals.length;
+        return { text: `Average DBM Bitumen Content = ${avg.toFixed(2)} %`, pass: evaluateCriteria(avg, crit) };
+      }
+    },
+    {
+      id: "dbm_temp",
+      name: "3. [Field] DBM Laying & Rolling Temperature Check",
+      proformaType: "multi_trial",
+      trialCount: 3,
+      duties: "Tier-1 EPC QC Eng (100%) → Tier-2 AE Field Eng (Continuous Witness) → Tier-3 CPWD JE (Surprise Check)",
+      criteriaOptions: [
+        {
+          id: "morth_500_2_vg30",
+          title: "VG-30 Bitumen: Laying Temp 135°C–165°C & Rolling ≥ 90°C (MoRTH Table 500-2)",
+          codeTable: "MoRTH 5th Rev Table 500-2 | CPWD Spec 16.6",
+          detail: "MoRTH Table 500-2 के अनुसार VG-30 ग्रेड बिटुमेन मिक्स के लिए Laying तापमान 135°C–165°C और Rolling तापमान ≥ 90°C होना चाहिए।",
+          mode: "range", min: 135, max: 165
+        },
+        {
+          id: "morth_500_2_vg40",
+          title: "VG-40 Bitumen: Laying Temp 145°C–170°C & Rolling ≥ 100°C (MoRTH Table 500-2)",
+          codeTable: "MoRTH 5th Rev Table 500-2 | CPWD Spec 16.6",
+          detail: "MoRTH Table 500-2 के अनुसार VG-40 ग्रेड बिटुमेन मिक्स के लिए Laying तापमान 145°C–170°C निर्धारित है।",
+          mode: "range", min: 145, max: 170
+        }
+      ],
+      rows: [
+        { id: "loc", label: "Tipper No. / Chainage", type: "text", samples: ["Tip-01 (0+040)", "Tip-02 (0+070)", "Tip-03 (0+100)"] },
+        { id: "t_lay", label: "Laying Temp at Paver (°C)", type: "input", samples: [148, 151, 146] },
+        { id: "t_roll", label: "Finish Rolling Temp (°C)", type: "input", samples: [96, 98, 95] }
+      ],
+      summaryFn: (trials, crit) => {
+        const lays = trials.map(v => v.t_lay).filter(x => !isNaN(x));
+        if (!lays.length) return null;
+        const avg = lays.reduce((a,b)=>a+b,0)/lays.length;
+        return { text: `Avg Laying Temp = ${avg.toFixed(1)} °C (${lays.length} Loads)`, pass: evaluateCriteria(avg, crit) };
+      }
+    },
+    {
+      id: "dbm_core",
+      name: "4. [Post-Compaction] DBM Core Density & Thickness Sheet",
+      proformaType: "multi_trial",
+      trialCount: 3,
+      duties: "Tier-1 EPC QC Eng (100%) → Tier-2 AE Field Eng (100% Witness) → Tier-3 CPWD AE (10-25% Check & Hold Release before BC)",
+      criteriaOptions: [
+        {
+          id: "morth_505_core92",
+          title: "DBM Field Core Density: Min ≥ 92.0% of Lab Gmm (MoRTH Sec 505 & Table 900-4)",
+          codeTable: "MoRTH 5th Rev Sec 505.3.5 & Table 900-4",
+          detail: "MoRTH Section 505.3.5 तथा Table 900-4 के अनुसार DBM कोर की Field Density कम से कम 92% of Lab Gmm होनी चाहिए। Frequency: 1 Set (3 Cores) / 700 m²।",
+          mode: "min", min: 92.0, max: null
+        }
+      ],
+      rows: [
+        { id: "loc", label: "Core Location (Chainage / Offset)", type: "text", samples: ["0+030 LHS", "0+060 CL", "0+090 RHS"] },
+        { id: "wa", label: "Core Wt. in Air Wa (gm)", type: "input", samples: [1185.0, 1192.0, 1180.5] },
+        { id: "wssd", label: "SSD Wt. in Air Wssd (gm)", type: "input", samples: [1187.5, 1194.2, 1183.0] },
+        { id: "ww", label: "Wt. in Water Ww (gm)", type: "input", samples: [688.0, 692.0, 684.5] },
+        { id: "gmb", label: "Bulk Sp. Gr. Gmb = Wa / (Wssd - Ww)", type: "auto", fn: v => (v.wa && v.wssd > v.ww) ? (v.wa/(v.wssd - v.ww)).toFixed(3) : "" },
+        { id: "gmm", label: "Lab Gmm", type: "input", samples: [2.520, 2.520, 2.520] },
+        { id: "comp", label: "% Compaction = (Gmb / Gmm) × 100 (%)", type: "auto", fn: v => (v.wa && v.gmm && v.wssd > v.ww) ? (((v.wa/(v.wssd - v.ww))/v.gmm)*100).toFixed(2) : "" },
+        { id: "thk", label: "Measured Core Thickness (mm)", type: "input", samples: [76.0, 77.5, 75.5] }
+      ],
+      summaryFn: (trials, crit) => {
+        const vals = [], thks = [];
+        trials.forEach(v => {
+          if (v.wa && v.gmm && v.wssd > v.ww) vals.push(((v.wa/(v.wssd - v.ww))/v.gmm)*100);
+          if (!isNaN(v.thk)) thks.push(v.thk);
+        });
+        if (!vals.length) return null;
+        const avg = vals.reduce((a,b)=>a+b,0)/vals.length;
+        const avgThk = thks.length ? (thks.reduce((a,b)=>a+b,0)/thks.length).toFixed(1) : "-";
+        return { text: `Avg DBM Core Density = ${avg.toFixed(2)}% Gmm | Avg Thickness = ${avgThk} mm`, pass: evaluateCriteria(avg, crit) };
+      }
+    }
+  ],
+
+  BC: [
+    {
+      id: "bc_gradation",
+      name: "1. [Plant/Lab] BC Combined Aggregate Gradation (MoRTH Table 500-17)",
+      proformaType: "sieve_sheet",
+      duties: "Tier-1 EPC Lab Tech (100%) → Tier-2 AE Material Eng (50% Check) → Tier-3 CPWD JE (10-25% Check)",
+      criteriaOptions: [
+        {
+          id: "morth_500_17_gr1",
+          title: "BC Grading-1 (50 mm Thick, 19.0mm Nominal): MoRTH Table 500-17",
+          codeTable: "MoRTH 5th Rev Sec 507 & Table 500-17 (Grading-1)",
+          detail: "MoRTH Table 500-17 (Grading-1): 26.5mm (100%), 19mm (90-100%), 13.2mm (59-79%), 9.5mm (52-72%), 4.75mm (35-55%), 2.36mm (28-44%), 0.30mm (10-20%), 0.075mm (2-8%)।",
+          mode: "range", min: 2, max: 8,
+          sieves: [
+            { size: "26.5 mm", min: 100, max: 100, sampleRet: 0 },
+            { size: "19.0 mm", min: 90, max: 100, sampleRet: 250 },
+            { size: "13.2 mm", min: 59, max: 79, sampleRet: 1250 },
+            { size: "9.50 mm", min: 52, max: 72, sampleRet: 400 },
+            { size: "4.75 mm", min: 35, max: 55, sampleRet: 850 },
+            { size: "2.36 mm", min: 28, max: 44, sampleRet: 500 },
+            { size: "0.300 mm", min: 10, max: 20, sampleRet: 1000 },
+            { size: "0.075 mm", min: 2, max: 8, sampleRet: 500 }
+          ]
+        },
+        {
+          id: "morth_500_17_gr2",
+          title: "BC Grading-2 (30–40 mm Thick, 13.2mm Nominal): MoRTH Table 500-17",
+          codeTable: "MoRTH 5th Rev Sec 507 & Table 500-17 (Grading-2)",
+          detail: "MoRTH Table 500-17 (Grading-2): 19mm (100%), 13.2mm (79-100%), 9.5mm (70-88%), 4.75mm (53-71%), 2.36mm (42-58%), 1.18mm (34-48%), 0.60mm (26-38%), 0.30mm (18-28%), 0.15mm (12-20%), 0.075mm (4-10%)।",
+          mode: "range", min: 4, max: 10,
+          sieves: [
+            { size: "19.0 mm", min: 100, max: 100, sampleRet: 0 },
+            { size: "13.2 mm", min: 79, max: 100, sampleRet: 550 },
+            { size: "9.50 mm", min: 70, max: 88, sampleRet: 500 },
+            { size: "4.75 mm", min: 53, max: 71, sampleRet: 850 },
+            { size: "2.36 mm", min: 42, max: 58, sampleRet: 600 },
+            { size: "1.18 mm", min: 34, max: 48, sampleRet: 450 },
+            { size: "0.600 mm", min: 26, max: 38, sampleRet: 450 },
+            { size: "0.300 mm", min: 18, max: 28, sampleRet: 500 },
+            { size: "0.150 mm", min: 12, max: 20, sampleRet: 350 },
+            { size: "0.075 mm", min: 4, max: 10, sampleRet: 400 }
+          ]
+        }
+      ],
+      sampleTotalWt: 5000
+    },
+    {
+      id: "bc_ext",
+      name: "2. [Plant/Mix] BC Bitumen Extraction Content",
+      proformaType: "multi_trial",
+      trialCount: 2,
+      duties: "Tier-1 EPC Lab Tech (100%) → Tier-2 AE Material Eng (50% Check) → Tier-3 CPWD JE (10-25% Check)",
+      criteriaOptions: [
+        {
+          id: "morth_500_17_bc_gr1_bit",
+          title: "BC Grading-1 Min Bitumen ≥ 5.2% (JMF ±0.30%, Table 500-17)",
+          codeTable: "IRC:SP:11 / ASTM D2172 & MoRTH Table 500-17",
+          detail: "MoRTH Table 500-17: BC Grading-1 के लिए न्यूनतम बाइंडर 5.2% (4.90%–5.50%) निर्धारित है। Frequency: 2 Tests / Day।",
+          mode: "range", min: 4.90, max: 5.50
+        },
+        {
+          id: "morth_500_17_bc_gr2_bit",
+          title: "BC Grading-2 Min Bitumen ≥ 5.4% (JMF ±0.30%, Table 500-17)",
+          codeTable: "IRC:SP:11 / ASTM D2172 & MoRTH Table 500-17",
+          detail: "MoRTH Table 500-17: BC Grading-2 के लिए न्यूनतम बाइंडर 5.4% (5.10%–5.70%) निर्धारित है।",
+          mode: "range", min: 5.10, max: 5.70
+        }
+      ],
+      rows: [
+        { id: "w1", label: "Total BC Mix Wt. W1 (gm)", type: "input", samples: [1000.0, 1000.0] },
+        { id: "w2", label: "Extracted Dry Aggregate W2 (gm)", type: "input", samples: [941.8, 942.2] },
+        { id: "f1", label: "Filter Paper Initial Wt. F1 (gm)", type: "input", samples: [12.4, 12.3] },
+        { id: "f2", label: "Filter Paper Final Wt. F2 (gm)", type: "input", samples: [16.2, 16.0] },
+        { id: "bit", label: "Bitumen Content (%)", type: "auto", fn: v => {
+          if (!v.w1 || isNaN(v.w2) || isNaN(v.f1) || isNaN(v.f2)) return "";
+          const w3 = v.f2 - v.f1;
+          return (((v.w1 - v.w2 - w3)/v.w1)*100).toFixed(2);
+        }}
+      ],
+      summaryFn: (trials, crit) => {
+        const vals = trials.map(v => {
+          if (!v.w1 || isNaN(v.w2) || isNaN(v.f1) || isNaN(v.f2)) return NaN;
+          const w3 = v.f2 - v.f1;
+          return ((v.w1 - v.w2 - w3)/v.w1)*100;
+        }).filter(x => !isNaN(x));
+        if (!vals.length) return null;
+        const avg = vals.reduce((a,b)=>a+b,0)/vals.length;
+        return { text: `Average BC Bitumen Content = ${avg.toFixed(2)} %`, pass: evaluateCriteria(avg, crit) };
+      }
+    },
+    {
+      id: "bc_core",
+      name: "3. [Post-Compaction] BC Core Density & Thickness Sheet",
+      proformaType: "multi_trial",
+      trialCount: 3,
+      duties: "Tier-1 EPC QC Eng (100%) → Tier-2 AE Field Eng (100% Witness) → Tier-3 CPWD AE (10-25% Check & Approve)",
+      criteriaOptions: [
+        {
+          id: "morth_507_core92",
+          title: "BC Field Core Density: Min ≥ 92.0% of Lab Gmm (MoRTH Sec 507 & Table 900-4)",
+          codeTable: "MoRTH 5th Rev Sec 507.3.5 & Table 900-4",
+          detail: "MoRTH Section 507.3.5 व Table 900-4 के अनुसार BC कोर की Field Density कम से कम 92% of Lab Gmm होनी चाहिए। Frequency: 1 Set (3 Cores) / 700 m²।",
+          mode: "min", min: 92.0, max: null
+        }
+      ],
+      rows: [
+        { id: "loc", label: "Core Location (Chainage / Offset)", type: "text", samples: ["0+030 LHS", "0+060 CL", "0+090 RHS"] },
+        { id: "wa", label: "Core Wt. in Air Wa (gm)", type: "input", samples: [765.0, 772.0, 761.0] },
+        { id: "wssd", label: "SSD Wt. Wssd (gm)", type: "input", samples: [766.8, 773.5, 762.9] },
+        { id: "ww", label: "Wt. in Water Ww (gm)", type: "input", samples: [440.8, 445.0, 438.5] },
+        { id: "gmb", label: "Bulk Sp. Gr. Gmb", type: "auto", fn: v => (v.wa && v.wssd > v.ww) ? (v.wa/(v.wssd - v.ww)).toFixed(3) : "" },
+        { id: "gmm", label: "Lab Gmm", type: "input", samples: [2.480, 2.480, 2.480] },
+        { id: "comp", label: "% Compaction (%)", type: "auto", fn: v => (v.wa && v.gmm && v.wssd > v.ww) ? (((v.wa/(v.wssd - v.ww))/v.gmm)*100).toFixed(2) : "" },
+        { id: "thk", label: "Measured Thickness (mm)", type: "input", samples: [41.0, 41.5, 40.5] }
+      ],
+      summaryFn: (trials, crit) => {
+        const vals = [], thks = [];
+        trials.forEach(v => {
+          if (v.wa && v.gmm && v.wssd > v.ww) vals.push(((v.wa/(v.wssd - v.ww))/v.gmm)*100);
+          if (!isNaN(v.thk)) thks.push(v.thk);
+        });
+        if (!vals.length) return null;
+        const avg = vals.reduce((a,b)=>a+b,0)/vals.length;
+        const avgThk = thks.length ? (thks.reduce((a,b)=>a+b,0)/thks.length).toFixed(1) : "-";
+        return { text: `Avg BC Core Density = ${avg.toFixed(2)}% Gmm | Avg Thickness = ${avgThk} mm`, pass: evaluateCriteria(avg, crit) };
+      }
+    },
+    {
+      id: "bc_reg",
+      name: "4. [Finishing] BC Surface Regularity (3m Straight Edge)",
+      proformaType: "multi_trial",
+      trialCount: 3,
+      duties: "Tier-1 EPC Surveyor (100%) → Tier-2 AE Highway Eng (100% Witness) → Tier-3 CPWD AE (100% Witness) → Tier-4 CPWD EE/PM (Final Audit)",
+      criteriaOptions: [
+        {
+          id: "morth_900_2_bc4",
+          title: "BC Surface Regularity (3m Straight Edge): Max Gap ≤ 4.0 mm (MoRTH Table 900-2)",
+          codeTable: "MoRTH 5th Rev Table 900-2",
+          detail: "MoRTH Table 900-2 के अनुसार Bituminous Concrete (BC) सतह पर 3-मीटर स्ट्रेट एज के नीचे अधिकतम अनुमेय गैप 4.0 mm है।",
+          mode: "max", min: null, max: 4.0
+        }
+      ],
+      rows: [
+        { id: "loc", label: "Chainage & Lane", type: "text", samples: ["0+020 LHS", "0+050 CL", "0+080 RHS"] },
+        { id: "gap", label: "Measured Gap under 3m Straight Edge (mm)", type: "input", samples: [2.5, 2.8, 2.2] }
+      ],
+      summaryFn: (trials, crit) => {
+        const gaps = trials.map(v => v.gap).filter(x => !isNaN(x));
+        if (!gaps.length) return null;
+        const maxG = Math.max(...gaps);
+        return { text: `Max 3m Straight Edge Gap = ${maxG.toFixed(1)} mm (${gaps.length} Checks)`, pass: evaluateCriteria(maxG, crit) };
+      }
+    }
+  ]
+};
+
+function evaluateCriteria(val, crit, fallback = true) {
+  if (!crit || crit.mode === "record_only") return fallback;
+  const min = (crit.min !== null && crit.min !== "" && !isNaN(Number(crit.min))) ? Number(crit.min) : null;
+  const max = (crit.max !== null && crit.max !== "" && !isNaN(Number(crit.max))) ? Number(crit.max) : null;
+  if (crit.mode === "max") return max !== null ? val <= max : fallback;
+  if (crit.mode === "min") return min !== null ? val >= min : fallback;
+  if (crit.mode === "range") return (min === null || val >= min) && (max === null || val <= max);
+  if (crit.mode === "abs_max") return max !== null ? Math.abs(val) <= Math.abs(max) : fallback;
+  return fallback;
+}
+
+/* ============================================================================
+   STATE, MULTI-USER REGISTRATION WITH DRIVE CONSENT & OFFLINE SYNC ENGINE
+   ============================================================================ */
+let currentLayer = "LEVELS";
+let currentTestIdx = 0;
+let selectedPresetIdx = -1;
+let records = [];
+let worksList = [
+  "Road Work - Package 01 (Main Carriageway)",
+  "Service Road & Approach Embankment",
+  "Culvert / Junction Widening Work"
+];
+let activeWork = worksList[0];
+let apiUrl = "";
+let adminCustomCriteria = {};
+let levelBookRows = [];
+
+let registeredUsers = [];
+let currentUser = null; // { name, email, role, driveConsent, lastLogin }
+let isAdminUnlocked = false;
+let currentGPS = "GPS Pending";
+let deviceId = "DEV-" + Math.random().toString(36).substring(2, 7).toUpperCase();
+
+let tabHistory = ["tab-new"];
+let tabPointer = 0;
+let undoStack = [];
+let syncQueue = [];
+let pendingDriveSaveCallback = null;
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(window._tTimer);
+  window._tTimer = setTimeout(() => { t.style.display = "none"; }, 2600);
+}
+
+function updateNavUI() {
+  document.getElementById("navBackBtn").disabled = (tabPointer <= 0);
+  document.getElementById("navFwdBtn").disabled = (tabPointer >= tabHistory.length - 1);
+  document.getElementById("navUndoBtn").disabled = (undoStack.length === 0);
+  const on = navigator.onLine;
+  document.getElementById("netStatusBadge").textContent = on ? "🟢 Online" : "🔴 Offline";
+  document.getElementById("queueCountBadge").textContent = "Sync: " + syncQueue.length;
+}
+
+function activateTabInternal(tabId) {
+  document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+  document.getElementById(tabId).classList.add("active");
+  if (tabId === "tab-new") document.getElementById("btnTabNew").classList.add("active");
+  if (tabId === "tab-records") { document.getElementById("btnTabRecords").classList.add("active"); renderRecords(); }
+  if (tabId === "tab-user") { document.getElementById("btnTabUser").classList.add("active"); renderRegisteredUsers(); }
+  if (tabId === "tab-admin") { document.getElementById("btnTabAdmin").classList.add("active"); updateAdminDutyView(); refreshAdminOverview(); }
+  updateNavUI();
+}
+
+function switchTab(tabId) {
+  if (tabHistory[tabPointer] !== tabId) {
+    tabHistory = tabHistory.slice(0, tabPointer + 1);
+    tabHistory.push(tabId);
+    tabPointer = tabHistory.length - 1;
+  }
+  activateTabInternal(tabId);
+}
+
+function goBack() { if (tabPointer > 0) { tabPointer--; activateTabInternal(tabHistory[tabPointer]); } }
+function goForward() { if (tabPointer < tabHistory.length - 1) { tabPointer++; activateTabInternal(tabHistory[tabPointer]); } }
+
+function pushUndo(entry) {
+  undoStack.push(entry);
+  if (undoStack.length > 25) undoStack.shift();
+  updateNavUI();
+}
+
+function doUndo() {
+  if (!undoStack.length) { showToast("ℹ️ अनडू करने के लिए कुछ नहीं है"); return; }
+  const last = undoStack.pop();
+  if (last.kind === "RECORD") {
+    records = records.filter(r => r.id !== last.id);
+    saveStorage();
+    renderRecords();
+    updateAutoRfiField();
+    showToast("↩️ अंतिम रिकॉर्ड अनडू हो गया");
+  }
+  updateNavUI();
+}
+
+/* USER ID CREATION & LOGIN WITH DRIVE SYNC CONSENT */
+function updateUserHeaderUI() {
+  const uBadge = document.getElementById("hdrUserBadge");
+  const mBadge = document.getElementById("hdrModeBadge");
+  if (currentUser && currentUser.email) {
+    uBadge.textContent = `${currentUser.name} (${currentUser.email})`;
+    document.getElementById("f_tester").value = currentUser.name;
+    document.getElementById("f_role").value = currentUser.role || "Tier-1: EPC";
+  } else {
+    uBadge.textContent = "Guest / लॉगिन नहीं";
+  }
+  if (isAdminUnlocked) {
+    mBadge.textContent = "ADMIN UNLOCKED (नरेश कुमार)";
+    mBadge.className = "status-pill pill-admin";
+  } else {
+    mBadge.textContent = "USER / STAFF MODE";
+    mBadge.className = "status-pill pill-staff";
+  }
+}
+
+function registerOrLoginUser() {
+  const name = (document.getElementById("regUserName").value || "").trim();
+  const email = (document.getElementById("regUserEmail").value || "").trim().toLowerCase();
+  const role = document.getElementById("regUserRole").value;
+  const pass = (document.getElementById("regUserPass").value || "").trim();
+  const consent = document.getElementById("driveConsentCheck").checked;
+
+  if (!name || !email || !email.includes("@")) {
+    showToast("⚠️ कृपया पूरा नाम और वैध User ID / Gmail ID भरें!");
+    return;
+  }
+  if (pass.length < 4) {
+    showToast("⚠️ कृपया कम से कम 4 अक्षरों का पासवर्ड सेट करें!");
+    return;
+  }
+  if (!consent) {
+    showToast("⚠️ कृपया Admin Google Drive में डेटा स्टोर करने की अनुमति (Checkbox) चुनें!");
+    return;
+  }
+
+  const existing = registeredUsers.find(u => u.email === email);
+  if (existing && existing.pass !== pass) {
+    showToast("❌ इस User ID का पासवर्ड मेल नहीं खा रहा!");
+    return;
+  }
+
+  const nowStr = new Date().toLocaleString("en-IN");
+  const userObj = { name, email, role, pass, driveConsent: true, lastLogin: nowStr };
+  if (existing) Object.assign(existing, userObj);
+  else registeredUsers.unshift(userObj);
+
+  currentUser = userObj;
+  saveStorage();
+  updateUserHeaderUI();
+  renderRegisteredUsers();
+
+  enqueueOrSend({
+    action: "user_login_register",
+    userName: name,
+    userGmail: email,
+    userRole: role,
+    driveConsent: true,
+    eventType: existing ? "USER_LOGIN" : "NEW_USER_ID_CREATED",
+    details: `User ${name} (${role}) logged in with Admin Drive consent`,
+    deviceId,
+    gps: currentGPS
+  });
+
+  showToast(`✅ User ID सक्रिय: ${name} (${email}) — Admin Drive सिंक चालू!`);
+  switchTab("tab-new");
+}
+
+function logoutCurrentUser() {
+  currentUser = null;
+  saveStorage();
+  updateUserHeaderUI();
+  showToast("🚪 यूज़र लॉगआउट हो गया।");
+}
+
+function renderRegisteredUsers() {
+  const tb = document.getElementById("registeredUsersBody");
+  if (!tb) return;
+  if (!registeredUsers.length) {
+    tb.innerHTML = '<tr><td colspan="5" style="padding:14px; color:#64748B;">अभी कोई नया यूज़र पंजीकृत नहीं है।</td></tr>';
+    return;
+  }
+  tb.innerHTML = registeredUsers.map(u => `
+    <tr>
+      <td><b>${u.name}</b></td>
+      <td>${u.email}</td>
+      <td>${u.role}</td>
+      <td>${u.driveConsent ? "✅ Approved" : "❌ No"}</td>
+      <td>${u.lastLogin}</td>
+    </tr>
+  `).join("");
+}
+
+/* LAYER, TEST & MANDATORY CRITERIA GATE */
+function getCurrentTest() {
+  return (TEST_CONFIG[currentLayer] || [])[currentTestIdx];
+}
+
+function getActiveCriteriaObj() {
+  const t = getCurrentTest();
+  if (!t || selectedPresetIdx < 0) return null;
+  if (selectedPresetIdx === 999 && adminCustomCriteria[t.id]) return adminCustomCriteria[t.id];
+  return (t.criteriaOptions || [])[selectedPresetIdx] || null;
+}
+
+function selectLayer(layer, btn) {
+  currentLayer = layer;
+  currentTestIdx = 0;
+  selectedPresetIdx = -1;
+  document.querySelectorAll(".pill").forEach(el => el.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  populateTestPills();
+}
+
+function populateTestPills() {
+  const pillsDiv = document.getElementById("testPillsContainer");
+  pillsDiv.innerHTML = "";
+  (TEST_CONFIG[currentLayer] || []).forEach((t, idx) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "tpill" + (idx === currentTestIdx ? " active" : "");
+    b.textContent = t.name;
+    b.onclick = () => {
+      currentTestIdx = idx;
+      selectedPresetIdx = -1;
+      document.querySelectorAll(".tpill").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      setupCriteriaGateAndProforma();
+    };
+    pillsDiv.appendChild(b);
+  });
+  setupCriteriaGateAndProforma();
+}
+
+function setupCriteriaGateAndProforma() {
+  const t = getCurrentTest();
+  if (!t) return;
+  document.getElementById("testHeading").textContent = "2. " + t.name + " — पहले Passing Criteria चुनें";
+  updateAdminDutyView();
+
+  const sel = document.getElementById("criteriaPresetSelect");
+  sel.innerHTML = `<option value="-1">-- पहले MoRTH / IS Code Passing Criteria चुनें (Select Criteria First) --</option>`;
+  (t.criteriaOptions || []).forEach((opt, idx) => {
+    const o = document.createElement("option");
+    o.value = String(idx);
+    o.textContent = opt.title;
+    sel.appendChild(o);
+  });
+  if (adminCustomCriteria[t.id]) {
+    const oc = document.createElement("option");
+    oc.value = "999";
+    oc.textContent = "★ [Admin Custom] " + adminCustomCriteria[t.id].title;
+    sel.appendChild(oc);
+  }
+  sel.value = "-1";
+  selectedPresetIdx = -1;
+  updateGateVisualState();
+  renderProforma();
+}
+
+function onCriteriaPresetChange() {
+  const val = parseInt(document.getElementById("criteriaPresetSelect").value, 10);
+  selectedPresetIdx = isNaN(val) ? -1 : val;
+  updateGateVisualState();
+  renderProforma();
+}
+
+function updateGateVisualState() {
+  const gateBox = document.getElementById("criteriaGateBox");
+  const stepLbl = document.getElementById("gateStepLabel");
+  const pill = document.getElementById("gateStatusPill");
+  const codeInp = document.getElementById("selectedCodeTable");
+  const banner = document.getElementById("codeDetailBanner");
+  const lockNotice = document.getElementById("lockNoticeBox");
+  const sheetWrap = document.getElementById("readingSectionWrapper");
+
+  const crit = getActiveCriteriaObj();
+  if (!crit) {
+    gateBox.classList.remove("selected-ok");
+    stepLbl.textContent = "⚠️ चरण-1: नीचे से लागू MoRTH Table / IS Code / Zone / Grade चुनें (चयन के बाद ही रीडिंग शीट खुलेगी)";
+    pill.textContent = "NOT SELECTED";
+    pill.className = "status-pill pill-staff";
+    codeInp.value = "—";
+    banner.innerHTML = "कृपया ऊपर से लागू क्राइटेरिया चुनें ताकि <b>MoRTH टेबल नंबर, IS कोड, ज़ोन/ग्रेड सीमा और टेस्ट फ्रीक्वेंसी</b> दिखाई जा सके।";
+    lockNotice.style.display = "block";
+    sheetWrap.classList.add("locked-sheet-overlay");
+  } else {
+    gateBox.classList.add("selected-ok");
+    stepLbl.textContent = "✅ Passing Criteria चयनित — अब नीचे रीडिंग भरें (ऑटो PASS/FAIL लागू)";
+    pill.textContent = "CRITERIA SELECTED";
+    pill.className = "status-pill pill-admin";
+    codeInp.value = crit.codeTable || "-";
+    banner.innerHTML = `<b>मानक कोड एवं टेबल:</b> ${crit.codeTable}<br><b>चयनित क्राइटेरिया:</b> ${crit.title}<br><b>विवरण व आवश्यकता:</b> ${crit.detail}`;
+    lockNotice.style.display = "none";
+    sheetWrap.classList.remove("locked-sheet-overlay");
+
+    document.getElementById("crit_mode").value = crit.mode || "max";
+    document.getElementById("crit_min").value = (crit.min !== null && crit.min !== undefined) ? crit.min : "";
+    document.getElementById("crit_max").value = (crit.max !== null && crit.max !== undefined) ? crit.max : "";
+    document.getElementById("crit_label").value = crit.title || "";
+  }
+}
+
+function saveAdminCustomOverride() {
+  if (!isAdminUnlocked) { showToast("🔒 Admin PIN से अनलॉक करें!"); return; }
+  const t = getCurrentTest();
+  const mode = document.getElementById("crit_mode").value;
+  const minRaw = document.getElementById("crit_min").value.trim();
+  const maxRaw = document.getElementById("crit_max").value.trim();
+  const lbl = document.getElementById("crit_label").value.trim();
+  if (!lbl) { showToast("⚠️ कस्टम विवरण लिखें!"); return; }
+  const baseCrit = getActiveCriteriaObj() || (t.criteriaOptions && t.criteriaOptions[0]) || {};
+  adminCustomCriteria[t.id] = {
+    id: "custom_" + t.id,
+    title: lbl,
+    codeTable: baseCrit.codeTable || "Custom Project Spec / MoRTH",
+    detail: "Admin द्वारा संशोधित प्रोजेक्ट विशिष्ट क्राइटेरिया: " + lbl,
+    mode,
+    min: minRaw !== "" ? parseFloat(minRaw) : null,
+    max: maxRaw !== "" ? parseFloat(maxRaw) : null,
+    sieves: baseCrit.sieves || null
+  };
+  saveStorage();
+  setupCriteriaGateAndProforma();
+  document.getElementById("criteriaPresetSelect").value = "999";
+  onCriteriaPresetChange();
+  showToast("✅ Admin कस्टम Criteria सेव हो गया!");
+}
+
+function resetAdminCustomOverride() {
+  if (!isAdminUnlocked) return;
+  const t = getCurrentTest();
+  delete adminCustomCriteria[t.id];
+  saveStorage();
+  setupCriteriaGateAndProforma();
+  showToast("↩️ डिफ़ॉल्ट Criteria बहाल");
+}
+
+/* ACTUAL FIELD BOOK, SIEVE-BY-SIEVE & MULTI-TRIAL RENDERING */
+function renderProforma() {
+  const t = getCurrentTest();
+  if (!t) return;
+  const crit = getActiveCriteriaObj();
+  const wrap = document.getElementById("proformaContainer");
+
+  if (t.proformaType === "level_book") {
+    levelBookRows = [
+      { ch: "TBM-01", side: "TBM", bs: "", is: "", fs: "", desRl: "", rem: "Benchmark" },
+      { ch: "0+000", side: "LHS", bs: "", is: "", fs: "", desRl: "", rem: "" },
+      { ch: "0+000", side: "CL",  bs: "", is: "", fs: "", desRl: "", rem: "" },
+      { ch: "0+000", side: "RHS", bs: "", is: "", fs: "", desRl: "", rem: "" },
+      { ch: "0+020", side: "CP-1", bs: "", is: "", fs: "", desRl: "", rem: "Change Point" }
+    ];
+    wrap.innerHTML = `
+      <div class="proforma-meta">
+        <div><label>TBM विवरण</label><input type="text" id="lb_tbm_name" value="TBM-01" oninput="recalculate()"></div>
+        <div><label>TBM का ज्ञात RL (m)</label><input type="number" step="any" id="lb_tbm_rl" placeholder="जैसे: 215.000" oninput="recalculate()"></div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-sample btn-sm" onclick="addLevelBookRow('STN')">➕ रीडिंग पंक्ति</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="addLevelBookRow('CP')">🔄 Change Point (FS+BS)</button>
+        </div>
+      </div>
+      <table class="pf-table">
+        <thead>
+          <tr>
+            <th>Sr.</th><th>Chainage</th><th>Side / Station</th><th>BS</th><th>IS</th><th>FS</th>
+            <th>HI (Auto)</th><th>RL (Auto)</th><th>Design RL (m)</th><th>Diff (mm)</th><th>Remarks</th><th class="no-print">Del</th>
+          </tr>
+        </thead>
+        <tbody id="levelBookBody"></tbody>
+      </table>
+    `;
+    renderLevelBookBody();
+  } else if (t.proformaType === "sieve_sheet") {
+    const activeSieves = (crit && crit.sieves) ? crit.sieves : ((t.criteriaOptions && t.criteriaOptions[0] && t.criteriaOptions[0].sieves) || []);
+    const rowsHtml = activeSieves.map((s, i) => `
+      <tr>
+        <td><b>${s.size}</b></td>
+        <td><input type="number" step="any" id="sv_ret_${i}" oninput="recalculate()" placeholder="gm"></td>
+        <td class="auto-cell" id="sv_cum_wt_${i}">0.0</td>
+        <td class="auto-cell" id="sv_cum_pct_${i}">0.00%</td>
+        <td class="auto-cell" id="sv_pass_${i}">100.00%</td>
+        <td><b>${s.min} – ${s.max}%</b></td>
+        <td class="auto-cell" id="sv_stat_${i}">—</td>
+      </tr>
+    `).join("");
+
+    wrap.innerHTML = `
+      <div class="proforma-meta">
+        <div><label>कुल सूखे सैंपल का वजन, Total Dry Weight W (gm)</label><input type="number" step="any" id="sv_total_wt" oninput="recalculate()" placeholder="जैसे: 10000"></div>
+        <div><label>पैन में बचा वजन, Pan Retained (gm)</label><input type="number" step="any" id="sv_pan_wt" oninput="recalculate()" placeholder="जैसे: 350"></div>
+        <div><label>कुल रिकवर वजन चेक</label><input type="text" id="sv_check_wt" readonly class="auto-cell" value="0 gm"></div>
+      </div>
+      <table class="pf-table">
+        <thead>
+          <tr>
+            <th>IS Sieve Size</th><th>Weight Retained (gm)</th><th>Cum. Wt. Retained</th>
+            <th>Cum. % Retained</th><th>% Passing (Auto)</th><th>Selected Spec Limit</th><th>Sieve Status</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    `;
+  } else if (t.proformaType === "multi_trial") {
+    const n = t.trialCount || 3;
+    let thCols = "";
+    for (let cIdx = 1; cIdx <= n; cIdx++) thCols += `<th>Reading / Trial ${cIdx}</th>`;
+    const bodyHtml = t.rows.map(r => {
+      let cells = "";
+      for (let cIdx = 0; cIdx < n; cIdx++) {
+        if (r.type === "auto") {
+          cells += `<td class="auto-cell" id="mt_${r.id}_${cIdx}">—</td>`;
+        } else if (r.type === "text") {
+          cells += `<td><input type="text" class="txt-left" id="mt_${r.id}_${cIdx}" oninput="recalculate()" placeholder="लिखें..."></td>`;
+        } else {
+          cells += `<td><input type="number" step="any" id="mt_${r.id}_${cIdx}" oninput="recalculate()" placeholder="मान भरें"></td>`;
+        }
+      }
+      return `<tr><td style="text-align:left; font-weight:600;">${r.label}</td>${cells}</tr>`;
+    }).join("");
+
+    wrap.innerHTML = `
+      <table class="pf-table">
+        <thead>
+          <tr>
+            <th style="text-align:left; min-width:240px;">Observation / Parameter (फ़ील्ड / लैब रीडिंग)</th>
+            ${thCols}
+          </tr>
+        </thead>
+        <tbody>${bodyHtml}</tbody>
+      </table>
+    `;
+  }
+
+  updateAutoRfiField();
+  recalculate();
+}
+
+function renderLevelBookBody() {
+  const tbody = document.getElementById("levelBookBody");
+  if (!tbody) return;
+  tbody.innerHTML = levelBookRows.map((row, idx) => `
+    <tr>
+      <td>${idx + 1}</td>
+      <td><input type="text" value="${row.ch}" oninput="levelBookRows[${idx}].ch=this.value; recalculate();"></td>
+      <td>
+        <select onchange="levelBookRows[${idx}].side=this.value; recalculate();">
+          ${["TBM","LHS","CL","RHS","CP-1","CP-2","Edge","TBM Close"].map(opt => `<option ${row.side===opt?'selected':''}>${opt}</option>`).join("")}
+        </select>
+      </td>
+      <td><input type="number" step="any" value="${row.bs}" oninput="levelBookRows[${idx}].bs=this.value; recalculate();" placeholder="BS"></td>
+      <td><input type="number" step="any" value="${row.is}" oninput="levelBookRows[${idx}].is=this.value; recalculate();" placeholder="IS"></td>
+      <td><input type="number" step="any" value="${row.fs}" oninput="levelBookRows[${idx}].fs=this.value; recalculate();" placeholder="FS"></td>
+      <td class="auto-cell" id="lb_hi_${idx}">—</td>
+      <td class="auto-cell" id="lb_rl_${idx}">—</td>
+      <td><input type="number" step="any" value="${row.desRl}" oninput="levelBookRows[${idx}].desRl=this.value; recalculate();" placeholder="Design RL"></td>
+      <td class="auto-cell" id="lb_diff_${idx}">—</td>
+      <td><input type="text" class="txt-left" value="${row.rem}" oninput="levelBookRows[${idx}].rem=this.value;" placeholder="Remarks"></td>
+      <td class="no-print"><button type="button" class="btn btn-danger" onclick="removeLevelBookRow(${idx})">✕</button></td>
+    </tr>
+  `).join("");
+}
+
+function addLevelBookRow(kind) {
+  const lastCh = levelBookRows.length ? levelBookRows[levelBookRows.length - 1].ch : "0+000";
+  levelBookRows.push({ ch: lastCh, side: kind === "CP" ? "CP-1" : "CL", bs: "", is: "", fs: "", desRl: "", rem: kind === "CP" ? "Change Point" : "" });
+  renderLevelBookBody();
+  recalculate();
+}
+
+function removeLevelBookRow(idx) {
+  if (levelBookRows.length <= 1) return;
+  levelBookRows.splice(idx, 1);
+  renderLevelBookBody();
+  recalculate();
+}
+
+function fillSampleData() {
+  const t = getCurrentTest();
+  const crit = getActiveCriteriaObj();
+  if (!t || !crit) { showToast("⚠️ पहले ऊपर Passing Criteria चुनें!"); return; }
+
+  if (t.proformaType === "level_book") {
+    document.getElementById("lb_tbm_name").value = t.sampleMeta.tbmName;
+    document.getElementById("lb_tbm_rl").value = t.sampleMeta.tbmRl;
+    levelBookRows = t.sampleRows.map(r => Object.assign({}, r));
+    renderLevelBookBody();
+  } else if (t.proformaType === "sieve_sheet") {
+    const activeSieves = crit.sieves || (t.criteriaOptions[0] && t.criteriaOptions[0].sieves) || [];
+    document.getElementById("sv_total_wt").value = t.sampleTotalWt;
+    const sumRet = activeSieves.reduce((acc, s) => acc + (s.sampleRet || 0), 0);
+    document.getElementById("sv_pan_wt").value = Math.max(0, t.sampleTotalWt - sumRet);
+    activeSieves.forEach((s, i) => {
+      const el = document.getElementById(`sv_ret_${i}`);
+      if (el) el.value = s.sampleRet || 0;
+    });
+  } else if (t.proformaType === "multi_trial") {
+    const n = t.trialCount || 3;
+    t.rows.forEach(r => {
+      if (r.type === "auto") return;
+      for (let cIdx = 0; cIdx < n; cIdx++) {
+        const el = document.getElementById(`mt_${r.id}_${cIdx}`);
+        if (el && r.samples && r.samples[cIdx] !== undefined) el.value = r.samples[cIdx];
+      }
+    });
+  }
+  recalculate();
+  showToast("⚡ सैंपल रीडिंग भर दी गई!");
+}
+
+function clearReadings() {
+  renderProforma();
+  showToast("🧹 सभी रीडिंग साफ़ कर दी गईं।");
+}
+
+function recalculate() {
+  const t = getCurrentTest();
+  const crit = getActiveCriteriaObj();
+  const resEl = document.getElementById("calcResult");
+  const badge = document.getElementById("calcBadge");
+  const specEl = document.getElementById("calcSpec");
+
+  if (!t || !crit) {
+    specEl.textContent = "चयनित Criteria: — (पहले ऊपर से चुनें)";
+    resEl.textContent = "—";
+    badge.textContent = "SELECT CRITERIA FIRST";
+    badge.className = "badge badge-wait";
+    return null;
+  }
+
+  specEl.textContent = `चयनित Criteria: ${crit.title} [${crit.codeTable}]`;
+
+  if (t.proformaType === "level_book") {
+    const tbmRl = parseFloat(document.getElementById("lb_tbm_rl").value);
+    if (isNaN(tbmRl)) {
+      resEl.textContent = "—"; badge.textContent = "ENTER TBM RL & BS"; badge.className = "badge badge-wait"; return null;
+    }
+    let currentHI = null, validCount = 0, maxAbsDiff = 0, summaryList = [], closingErrMm = null;
+    levelBookRows.forEach((row, idx) => {
+      const bs = parseFloat(row.bs), is = parseFloat(row.is), fs = parseFloat(row.fs), desRl = parseFloat(row.desRl);
+      let rowRl = null;
+      if (idx === 0) {
+        rowRl = tbmRl;
+        if (!isNaN(bs)) currentHI = rowRl + bs;
+      } else {
+        if (!isNaN(fs) && currentHI !== null) {
+          rowRl = currentHI - fs;
+          if (!isNaN(bs)) currentHI = rowRl + bs;
+        } else if (!isNaN(is) && currentHI !== null) {
+          rowRl = currentHI - is;
+        }
+      }
+      const hiCell = document.getElementById(`lb_hi_${idx}`);
+      const rlCell = document.getElementById(`lb_rl_${idx}`);
+      const diffCell = document.getElementById(`lb_diff_${idx}`);
+      if (hiCell) hiCell.textContent = currentHI !== null ? currentHI.toFixed(3) : "—";
+      if (rlCell) rlCell.textContent = rowRl !== null ? rowRl.toFixed(3) : "—";
+
+      if (rowRl !== null) {
+        validCount++;
+        if (row.side === "TBM Close") closingErrMm = (rowRl - tbmRl) * 1000;
+        if (!isNaN(desRl) && row.side !== "TBM" && row.side !== "TBM Close") {
+          const diffMm = (rowRl - desRl) * 1000;
+          if (Math.abs(diffMm) > maxAbsDiff) maxAbsDiff = Math.abs(diffMm);
+          if (diffCell) diffCell.textContent = `${diffMm >= 0 ? '+' : ''}${diffMm.toFixed(1)} mm (${diffMm >= 0 ? 'Cut' : 'Fill'})`;
+          summaryList.push(`${row.ch}(${row.side}): RL=${rowRl.toFixed(3)}m [${diffMm>=0?'+':''}${diffMm.toFixed(0)}mm]`);
+        } else {
+          if (diffCell) diffCell.textContent = "—";
+          summaryList.push(`${row.ch}(${row.side}): RL=${rowRl.toFixed(3)}m`);
+        }
+      } else if (diffCell) diffCell.textContent = "—";
+    });
+
+    if (validCount <= 1 && currentHI === null) {
+      resEl.textContent = "—"; badge.textContent = "ENTER BS/IS/FS"; badge.className = "badge badge-wait"; return null;
+    }
+    const closeStr = closingErrMm !== null ? ` | Closing Error: ${closingErrMm >= 0 ? '+' : ''}${closingErrMm.toFixed(1)} mm` : "";
+    const outText = `Stations: ${validCount} | Max Level Diff: ${maxAbsDiff.toFixed(1)} mm${closeStr}`;
+    const pass = evaluateCriteria(maxAbsDiff, crit, true);
+    resEl.textContent = outText;
+    badge.textContent = pass ? "PASS" : "FAIL";
+    badge.className = "badge " + (pass ? "badge-pass" : "badge-fail");
+    return { text: outText, details: summaryList.join(" ; "), pass };
+  }
+
+  if (t.proformaType === "sieve_sheet") {
+    const activeSieves = crit.sieves || (t.criteriaOptions[0] && t.criteriaOptions[0].sieves) || [];
+    const totWt = parseFloat(document.getElementById("sv_total_wt").value);
+    const panWt = parseFloat(document.getElementById("sv_pan_wt").value) || 0;
+    if (!totWt || totWt <= 0) {
+      resEl.textContent = "—"; badge.textContent = "ENTER SAMPLE WT"; badge.className = "badge badge-wait"; return null;
+    }
+    let cumWt = 0, hasAnyRet = false, allSievesOk = true, fines75Pct = 0;
+    const detailArr = [];
+
+    activeSieves.forEach((s, i) => {
+      const retEl = document.getElementById(`sv_ret_${i}`);
+      const ret = retEl ? parseFloat(retEl.value) : NaN;
+      if (!isNaN(ret)) hasAnyRet = true;
+      const rVal = isNaN(ret) ? 0 : ret;
+      cumWt += rVal;
+      const cumPct = (cumWt / totWt) * 100;
+      const passPct = Math.max(0, 100 - cumPct);
+      const inLimit = (passPct >= s.min - 0.01) && (passPct <= s.max + 0.01);
+      if (!inLimit) allSievesOk = false;
+      if (s.size.includes("0.075")) fines75Pct = passPct;
+
+      document.getElementById(`sv_cum_wt_${i}`).textContent = cumWt.toFixed(1);
+      document.getElementById(`sv_cum_pct_${i}`).textContent = cumPct.toFixed(2) + "%";
+      document.getElementById(`sv_pass_${i}`).textContent = passPct.toFixed(2) + "%";
+      const stCell = document.getElementById(`sv_stat_${i}`);
+      stCell.textContent = inLimit ? "OK" : "OUT";
+      stCell.style.color = inLimit ? "#155724" : "#721C24";
+      detailArr.push(`${s.size}: ${passPct.toFixed(1)}%`);
+    });
+
+    document.getElementById("sv_check_wt").value = `${(cumWt + panWt).toFixed(1)} / ${totWt.toFixed(1)} gm`;
+    if (!hasAnyRet) {
+      resEl.textContent = "—"; badge.textContent = "ENTER RETAINED WT"; badge.className = "badge badge-wait"; return null;
+    }
+    const pass = allSievesOk && evaluateCriteria(fines75Pct, crit, true);
+    const outText = `75µ Passing = ${fines75Pct.toFixed(2)}% | Gradation: ${allSievesOk ? "Within MoRTH Limits" : "Out of Spec"}`;
+    resEl.textContent = outText;
+    badge.textContent = pass ? "PASS" : "FAIL";
+    badge.className = "badge " + (pass ? "badge-pass" : "badge-fail");
+    return { text: outText, details: detailArr.join(" | "), pass };
+  }
+
+  if (t.proformaType === "multi_trial") {
+    const n = t.trialCount || 3;
+    const trials = [];
+    for (let cIdx = 0; cIdx < n; cIdx++) trials.push({});
+
+    t.rows.forEach(r => {
+      if (r.type === "auto") return;
+      for (let cIdx = 0; cIdx < n; cIdx++) {
+        const el = document.getElementById(`mt_${r.id}_${cIdx}`);
+        if (!el) continue;
+        if (r.type === "text") trials[cIdx][r.id] = el.value.trim();
+        else trials[cIdx][r.id] = parseFloat(el.value);
+      }
+    });
+
+    t.rows.forEach(r => {
+      if (r.type !== "auto") return;
+      for (let cIdx = 0; cIdx < n; cIdx++) {
+        const cell = document.getElementById(`mt_${r.id}_${cIdx}`);
+        if (cell) {
+          const val = r.fn(trials[cIdx]);
+          cell.textContent = val !== "" ? val : "—";
+        }
+      }
+    });
+
+    const out = t.summaryFn(trials, crit);
+    if (!out) {
+      resEl.textContent = "—"; badge.textContent = "ENTER READING"; badge.className = "badge badge-wait"; return null;
+    }
+    resEl.textContent = out.text;
+    badge.textContent = out.pass ? "PASS" : "FAIL";
+    badge.className = "badge " + (out.pass ? "badge-pass" : "badge-fail");
+    const trialStrs = trials.map((tr, i) => {
+      const kvs = Object.entries(tr).filter(([,v]) => v !== "" && !Number.isNaN(v)).map(([k,v]) => `${k}:${v}`);
+      return kvs.length ? `T${i+1}[${kvs.join(",")}]` : "";
+    }).filter(Boolean).join(" | ");
+    return { text: out.text, details: trialStrs, pass: out.pass };
+  }
+  return null;
+}
+
+function getNextRfiForCurrentTest() {
+  const t = getCurrentTest();
+  const tag = currentLayer === "LEVELS" ? "LVL" : currentLayer;
+  const cnt = records.filter(r => r.layer === currentLayer && r.testId === t.id).length + 1;
+  return `RFI-${tag}-T${currentTestIdx + 1}-${String(cnt).padStart(3, "0")}`;
+}
+
+function updateAutoRfiField() {
+  const el = document.getElementById("f_rfi");
+  if (el) el.value = getNextRfiForCurrentTest();
+}
+
+function getPendingText(r) {
+  if (!r.t2) return "Pending: AE";
+  if (!r.t3) return "Pending: CPWD";
+  if (!r.t4) return "Pending: EE/PM";
+  return "Approved";
+}
+
+function passNextStage(id) {
+  const r = records.find(x => x.id === id);
+  if (!r) return;
+  const tm = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+  if (!r.t2) r.t2 = `AE [${tm}]`;
+  else if (!r.t3) r.t3 = `CPWD [${tm}]`;
+  else if (!r.t4) {
+    if (!isAdminUnlocked) { showToast("🔒 Final EE/PM Sign-off के लिए Admin PIN से अनलॉक करें!"); return; }
+    r.t4 = `EE/PM [${tm}]`;
+  }
+  r.pendingLabel = getPendingText(r);
+  saveStorage();
+  renderRecords();
+  enqueueOrSend({ action: "tier_signoff", rfi: r.rfi, pendingLabel: r.pendingLabel });
+  showToast("✅ स्थिति अपडेट हो गई: " + r.pendingLabel);
+}
+
+/* SAVE FLOW WITH EXPLICIT DRIVE PERMISSION PROMPT */
+function handleSaveWithDriveConsent() {
+  const crit = getActiveCriteriaObj();
+  if (!crit) { showToast("⚠️ पहले ऊपर Passing Criteria चुनें!"); return; }
+  const out = recalculate();
+  if (!out) { showToast("⚠️ कृपया पहले रीडिंग भरें!"); return; }
+
+  const testerName = (document.getElementById("f_tester").value || "").trim() || (currentUser ? currentUser.name : "");
+  if (!testerName) {
+    showToast("⚠️ कृपया अधिकारी/पर्यवेक्षक का नाम भरें या User ID लॉगिन करें!");
+    return;
+  }
+
+  // If user already granted Drive consent at login, save & sync directly; otherwise ask permission!
+  if (currentUser && currentUser.driveConsent) {
+    executeSaveRecord(true);
+    return;
+  }
+
+  document.getElementById("modalUserInfo").textContent = currentUser
+    ? `${currentUser.name} (${currentUser.email})`
+    : `${testerName} (Guest User)`;
+  pendingDriveSaveCallback = (allowed) => executeSaveRecord(allowed);
+  document.getElementById("drivePermissionModal").style.display = "flex";
+}
+
+function closeDriveModal(allowed) {
+  document.getElementById("drivePermissionModal").style.display = "none";
+  if (typeof pendingDriveSaveCallback === "function") {
+    const fn = pendingDriveSaveCallback;
+    pendingDriveSaveCallback = null;
+    fn(allowed);
+  }
+}
+
+function executeSaveRecord(syncToAdminDrive) {
+  const crit = getActiveCriteriaObj();
+  const out = recalculate();
+  const t = getCurrentTest();
+  const ts = new Date().toLocaleString("en-IN");
+  const uName = (document.getElementById("f_tester").value || "").trim() || (currentUser ? currentUser.name : "Field QC");
+  const uEmail = currentUser ? currentUser.email : "guest@field.local";
+
+  const rec = {
+    id: Date.now(),
+    userName: uName,
+    gmail: uEmail,
+    date: document.getElementById("f_date").value || new Date().toISOString().slice(0, 10),
+    workName: activeWork,
+    layer: currentLayer,
+    chainage: document.getElementById("f_chainage").value || "-",
+    offset: document.getElementById("f_offset").value || "Full Width",
+    testId: t.id,
+    testName: t.name,
+    code: crit.codeTable || "-",
+    spec: crit.title || "-",
+    enteredSummary: out.details || "",
+    resultText: out.text,
+    status: out.pass ? "PASS" : "FAIL",
+    role: document.getElementById("f_role").value,
+    tester: uName,
+    rfi: getNextRfiForCurrentTest(),
+    gps: currentGPS,
+    timestamp: ts,
+    t2: "", t3: "", t4: "",
+    deviceId,
+    driveSynced: syncToAdminDrive
+  };
+  rec.pendingLabel = getPendingText(rec);
+  records.unshift(rec);
+  saveStorage();
+  pushUndo({ kind: "RECORD", id: rec.id });
+  updateAutoRfiField();
+
+  if (syncToAdminDrive) {
+    enqueueOrSend(rec);
+    enqueueOrSend({
+      action: "user_telemetry",
+      userName: uName,
+      userGmail: uEmail,
+      userRole: rec.role,
+      driveConsent: true,
+      eventType: "TEST_SAVED_TO_ADMIN_DRIVE",
+      details: `${rec.rfi} | ${rec.testName} | ${rec.status}`,
+      deviceId,
+      gps: currentGPS
+    });
+    showToast(`✅ रिकॉर्ड सेव व Admin Drive (नरेश कुमार) पर सिंक हो गया (${rec.status})`);
+  } else {
+    showToast(`💾 रिकॉर्ड केवल लोकल डिवाइस में सेव हुआ (${rec.status})`);
+  }
+}
+
+function renderRecords() {
+  renderWorkDropdowns();
+  const fWork = document.getElementById("filterWork").value || "ALL";
+  const flt = document.getElementById("filterLayer").value || "ALL";
+  const list = records.filter(r =>
+    (fWork === "ALL" || r.workName === fWork) &&
+    (flt === "ALL" || r.layer === flt)
+  );
+  const pass = list.filter(r => r.status === "PASS").length;
+  const pend = list.filter(r => !r.t4).length;
+  document.getElementById("k_total").textContent = list.length;
+  document.getElementById("k_pass").textContent = pass;
+  document.getElementById("k_fail").textContent = list.length - pass;
+  document.getElementById("k_pending").textContent = pend;
+
+  const tb = document.getElementById("recordsBody");
+  if (!list.length) {
+    tb.innerHTML = '<tr><td colspan="10" style="padding:16px; color:#64748B;">अभी कोई रिकॉर्ड नहीं है।</td></tr>';
+    return;
+  }
+  tb.innerHTML = list.map(r => `
+    <tr>
+      <td>${r.date}<br><b>${r.rfi}</b></td>
+      <td style="text-align:left;"><b>${r.workName || activeWork}</b></td>
+      <td><b>${r.layer}</b></td>
+      <td>${r.chainage}</td>
+      <td style="text-align:left;"><b>${r.testName}</b><br><span style="font-size:0.73rem; color:#1B365D;">${r.spec || ""}</span></td>
+      <td style="text-align:left;"><b>${r.resultText}</b><br><span style="font-size:0.72rem; color:#475569;">${r.enteredSummary || ""}</span></td>
+      <td><span class="badge ${r.status === 'PASS' ? 'badge-pass' : 'badge-fail'}" style="padding:3px 9px; font-size:0.74rem;">${r.status}</span></td>
+      <td>
+        <div style="font-weight:700; font-size:0.75rem;">${getPendingText(r)}</div>
+        ${!r.t4 ? `<button type="button" class="btn btn-sign" style="margin-top:4px;" onclick="passNextStage(${r.id})">Pass Next</button>` : ""}
+      </td>
+      <td style="text-align:left; font-size:0.72rem;">👤 <b>${r.tester || r.userName || "-"}</b> (${r.gmail || "-"})<br>📍 ${r.gps}<br>🕒 ${r.timestamp}</td>
+      <td class="admin-only">${isAdminUnlocked ? `<button type="button" class="btn btn-danger" onclick="deleteRecord(${r.id})">हटाएं</button>` : "-"}</td>
+    </tr>
+  `).join("");
+}
+
+function deleteRecord(id) {
+  if (!isAdminUnlocked) return;
+  records = records.filter(r => r.id !== id);
+  saveStorage();
+  renderRecords();
+  showToast("🗑️ रिकॉर्ड हटाया गया");
+}
+
+/* WORK MANAGEMENT & ADMIN CONTROLS */
+function renderWorkDropdowns() {
+  const sel = document.getElementById("f_work");
+  if (sel) sel.innerHTML = worksList.map(w => `<option value="${w}" ${w === activeWork ? 'selected' : ''}>${w}</option>`).join("");
+  const fWork = document.getElementById("filterWork");
+  if (fWork) {
+    const prev = fWork.value || "ALL";
+    fWork.innerHTML = `<option value="ALL">सभी कार्य (All Works)</option>` + worksList.map(w => `<option value="${w}">${w}</option>`).join("");
+    if ([...fWork.options].some(o => o.value === prev)) fWork.value = prev;
+  }
+}
+
+function onWorkChange() { activeWork = document.getElementById("f_work").value; saveStorage(); }
+
+function addWork() {
+  if (!isAdminUnlocked) { showToast("🔒 Admin लॉगिन करें"); return; }
+  const inp = document.getElementById("newWorkInput");
+  const wName = (inp.value || "").trim();
+  if (!wName) return;
+  if (!worksList.includes(wName)) worksList.unshift(wName);
+  activeWork = wName;
+  inp.value = "";
+  renderWorkDropdowns();
+  saveStorage();
+  showToast("✅ नेम ऑफ वर्क जुड़ गया");
+}
+
+function deleteSelectedWork() {
+  if (!isAdminUnlocked) { showToast("🔒 Admin लॉगिन करें"); return; }
+  if (worksList.length <= 1) { showToast("⚠️ कम से कम एक कार्य रखें"); return; }
+  worksList = worksList.filter(w => w !== activeWork);
+  activeWork = worksList[0];
+  renderWorkDropdowns();
+  saveStorage();
+  showToast("🗑️ कार्य हटाया गया");
+}
+
+function toggleAdminMode() {
+  if (isAdminUnlocked) {
+    isAdminUnlocked = false;
+    document.body.classList.remove("is-admin");
+    document.getElementById("adminPinInput").value = "";
+    updateUserHeaderUI();
+    renderRecords();
+    showToast("🔒 Admin लॉक हो गया");
+    return;
+  }
+  const entered = (document.getElementById("adminPinInput").value || "").trim();
+  if (entered === "05@Naresh" || localStorage.getItem("road_qc_pin_plain") === entered) {
+    isAdminUnlocked = true;
+    document.body.classList.add("is-admin");
+    updateUserHeaderUI();
+    updateAdminDutyView();
+    renderRegisteredUsers();
+    refreshAdminOverview();
+    renderRecords();
+    showToast("🔓 Admin लॉगिन सफल (नरेश कुमार)");
+  } else {
+    showToast("❌ गलत Admin PIN");
+  }
+}
+
+const SITE_BASE_URL = "https://roadworktest.github.io/morth/";
+const ADMIN_OWNER_NAME = "नरेश कुमार";
+const ADMIN_OWNER_EMAIL = "naresh.cpwdje@gmail.com";
+
+
+function refreshAdminOverview() {
+  const uEl = document.getElementById("adm_k_users");
+  const rEl = document.getElementById("adm_k_recs");
+  const pEl = document.getElementById("adm_k_pass");
+  const fEl = document.getElementById("adm_k_fail");
+  const tb = document.getElementById("adminUserSummaryBody");
+  if (!uEl || !tb) return;
+
+  const passCnt = records.filter(r => r.status === "PASS").length;
+  const failCnt = records.filter(r => r.status === "FAIL").length;
+  uEl.textContent = registeredUsers.length;
+  rEl.textContent = records.length;
+  pEl.textContent = passCnt;
+  fEl.textContent = failCnt;
+
+  // Build map of users + any record submitters
+  const map = new Map();
+  registeredUsers.forEach(u => {
+    map.set(u.email.toLowerCase(), {
+      name: u.name,
+      email: u.email,
+      role: u.role || "-",
+      consent: u.driveConsent ? "✅ Approved" : "❌ No",
+      lastActivity: u.lastLogin || "-"
+    });
+  });
+  records.forEach(r => {
+    const em = (r.gmail || "guest@field.local").toLowerCase();
+    if (!map.has(em)) {
+      map.set(em, {
+        name: r.tester || r.userName || "Field User",
+        email: r.gmail || "guest@field.local",
+        role: r.role || "-",
+        consent: r.driveSynced ? "✅ Approved" : "Local Only",
+        lastActivity: r.timestamp || "-"
+      });
+    }
+  });
+
+  const rows = Array.from(map.values());
+  if (!rows.length) {
+    tb.innerHTML = '<tr><td colspan="5" style="padding:14px; color:#64748B;">अभी तक किसी यूज़र ने ID नहीं बनाई या टेस्ट सेव नहीं किया है।</td></tr>';
+    return;
+  }
+
+  tb.innerHTML = rows.map(u => {
+    const uRecs = records.filter(r => (r.gmail || "").toLowerCase() === u.email.toLowerCase());
+    const lastRec = uRecs[0];
+    const actText = lastRec
+      ? `${lastRec.rfi} (${lastRec.testName} — ${lastRec.status})<br><span style="font-size:0.72rem; color:#475569;">📍 ${lastRec.gps} | 🕒 ${lastRec.timestamp}</span>`
+      : u.lastActivity;
+    return `
+      <tr>
+        <td style="text-align:left;"><b>${u.name}</b><br><span style="font-size:0.74rem; color:#1B365D;">${u.email}</span></td>
+        <td>${u.role}</td>
+        <td><b>${uRecs.length}</b> टेस्ट</td>
+        <td style="text-align:left;">${actText}</td>
+        <td>${u.consent}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function updateAdminDutyView() {
+  const t = getCurrentTest();
+  const el = document.getElementById("adminDutyBox");
+  if (el && t) el.innerHTML = `<b>CPWD / EPC Checker Duties (${t.name}):</b><br>${t.duties}`;
+}
+
+function toggleForgotPanel() {
+  const p = document.getElementById("forgotPinPanel");
+  p.style.display = (p.style.display === "none" || p.style.display === "") ? "block" : "none";
+}
+
+function requestEmailResetLink() {
+  if (!apiUrl) { showToast("⚠️ पहले Admin में Web App URL सेव करें"); return; }
+  fetch(apiUrl, { method: "POST", mode: "no-cors", body: JSON.stringify({ action: "send_reset_link", targetEmail: "naresh.cpwdje@gmail.com" }) })
+    .then(() => showToast("📧 naresh.cpwdje@gmail.com पर रिसेट लिंक भेज दिया गया")).catch(() => {});
+}
+
+function saveApiUrl() {
+  if (!isAdminUnlocked) return;
+  apiUrl = (document.getElementById("apiUrlInput").value || "").trim();
+  localStorage.setItem("road_qc_api_url", apiUrl);
+  showToast("☁️ Admin Central Drive URL सेव हो गया");
+  flushOfflineQueue(false);
+}
+
+function copyScriptCode() {
+  if (!isAdminUnlocked) return;
+  navigator.clipboard.writeText(document.getElementById("appsScriptCode").textContent)
+    .then(() => showToast("📋 Apps Script कोड कॉपी हो गया"));
+}
+
+function exportCSV() {
+  if (!isAdminUnlocked || !records.length) return;
+  const h = ["Date","RFI","Work","Layer","Chainage","Offset","Test","Code & Table","Criteria","Readings","Result","Status","Pending","User","Gmail","GPS","Time"];
+  const rows = records.map(r => [r.date,r.rfi,r.workName,r.layer,r.chainage,r.offset,r.testName,r.code,r.spec,r.enteredSummary,r.resultText,r.status,getPendingText(r),r.tester,r.gmail,r.gps,r.timestamp]);
+  const csv = "\uFEFF" + [h, ...rows].map(r => r.map(c => `"${String(c||"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+  a.download = "Road_Work_Master_Register.csv";
+  a.click();
+}
+
+function backupJSON() {
+  if (!isAdminUnlocked) return;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ records, worksList, registeredUsers, adminCustomCriteria }, null, 2)], { type: "application/json" }));
+  a.download = "Road_Work_Master_Backup_" + new Date().toISOString().slice(0,10) + ".json";
+  a.click();
+}
+
+function restoreJSON(ev) {
+  if (!isAdminUnlocked) return;
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (Array.isArray(parsed)) records = parsed;
+      else if (parsed && Array.isArray(parsed.records)) {
+        records = parsed.records;
+        if (parsed.worksList) worksList = parsed.worksList;
+        if (parsed.registeredUsers) registeredUsers = parsed.registeredUsers;
+        if (parsed.adminCustomCriteria) adminCustomCriteria = parsed.adminCustomCriteria;
+      }
+      saveStorage();
+      renderRecords();
+      renderRegisteredUsers();
+      setupCriteriaGateAndProforma();
+      showToast("✅ बैकअप रिस्टोर हो गया!");
+    } catch (err) { showToast("❌ अमान्य फ़ाइल!"); }
+  };
+  reader.readAsText(file);
+}
+
+/* OFFLINE QUEUE + AUTO SYNC TO ADMIN CENTRAL DRIVE */
+function loadQueue() {
+  try { syncQueue = JSON.parse(localStorage.getItem("road_qc_sync_q_master") || "[]") || []; } catch (e) { syncQueue = []; }
+}
+function saveQueue() {
+  try { localStorage.setItem("road_qc_sync_q_master", JSON.stringify(syncQueue)); } catch (e) {}
+  updateNavUI();
+}
+function enqueueOrSend(payload) {
+  const url = (apiUrl || localStorage.getItem("road_qc_api_url") || "").trim();
+  if (!url) {
+    syncQueue.push({ payload });
+    saveQueue();
+    return;
+  }
+  if (!navigator.onLine) {
+    syncQueue.push({ url, payload });
+    saveQueue();
+    return;
+  }
+  fetch(url, { method: "POST", mode: "no-cors", body: JSON.stringify(payload) })
+    .catch(() => { syncQueue.push({ url, payload }); saveQueue(); });
+}
+function flushOfflineQueue(manual = false) {
+  loadQueue();
+  const url = (apiUrl || localStorage.getItem("road_qc_api_url") || "").trim();
+  if (!syncQueue.length) { if (manual) showToast("✅ सारा डेटा Admin Drive पर सिंक है"); updateNavUI(); return; }
+  if (!navigator.onLine) { if (manual) showToast("🔴 इंटरनेट ऑफ है; ऑनलाइन होते ही सिंक होगा"); updateNavUI(); return; }
+  if (!url) { if (manual) showToast("⚠️ Admin Drive Web App URL सेव नहीं है"); updateNavUI(); return; }
+  const batch = syncQueue.slice();
+  syncQueue = [];
+  saveQueue();
+  let ok = 0;
+  batch.forEach(item => {
+    fetch(item.url || url, { method: "POST", mode: "no-cors", body: JSON.stringify(item.payload) })
+      .then(() => { ok++; if (ok === batch.length) showToast("☁️ " + ok + " रिकॉर्ड Admin Drive पर सिंक हो गए"); })
+      .catch(() => { syncQueue.push(item); saveQueue(); });
+  });
+}
+window.addEventListener("online", () => { updateNavUI(); flushOfflineQueue(false); });
+window.addEventListener("offline", () => { updateNavUI(); });
+
+function captureLiveGPS(feedback = false) {
+  const prev = document.getElementById("f_location_preview");
+  if (!navigator.geolocation) {
+    currentGPS = "Time Only";
+    if (prev) prev.value = currentGPS;
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      currentGPS = `${pos.coords.latitude.toFixed(6)}, ${pos.coords.longitude.toFixed(6)}`;
+      if (prev) prev.value = currentGPS;
+      if (feedback) showToast("📍 GPS अपडेट: " + currentGPS);
+    },
+    () => {
+      currentGPS = "Time Only";
+      if (prev) prev.value = currentGPS;
+    },
+    { enableHighAccuracy: true, timeout: 7000 }
+  );
+}
+
+function saveStorage() {
+  try {
+    localStorage.setItem("road_qc_master_records_v14", JSON.stringify(records));
+    localStorage.setItem("road_qc_works_v14", JSON.stringify(worksList));
+    localStorage.setItem("road_qc_active_work_v14", activeWork);
+    localStorage.setItem("road_qc_users_v14", JSON.stringify(registeredUsers));
+    localStorage.setItem("road_qc_curr_user_v14", JSON.stringify(currentUser));
+    localStorage.setItem("road_qc_custom_presets_v14", JSON.stringify(adminCustomCriteria));
+  } catch (e) {}
+}
+
+function loadStorage() {
+  try {
+    records = JSON.parse(localStorage.getItem("road_qc_master_records_v14") || "[]") || [];
+    const w = JSON.parse(localStorage.getItem("road_qc_works_v14") || "null");
+    if (Array.isArray(w) && w.length) worksList = w;
+    activeWork = localStorage.getItem("road_qc_active_work_v14") || worksList[0];
+    registeredUsers = JSON.parse(localStorage.getItem("road_qc_users_v14") || "[]") || [];
+    currentUser = JSON.parse(localStorage.getItem("road_qc_curr_user_v14") || "null");
+    adminCustomCriteria = JSON.parse(localStorage.getItem("road_qc_custom_presets_v14") || "{}") || {};
+    apiUrl = localStorage.getItem("road_qc_api_url") || "";
+    document.getElementById("apiUrlInput").value = apiUrl;
+  } catch (e) {}
+  loadQueue();
+  updateUserHeaderUI();
+  renderWorkDropdowns();
+  renderRecords();
+  updateNavUI();
+}
+
+document.getElementById("f_date").value = new Date().toISOString().slice(0, 10);
+loadStorage();
+populateTestPills();
+captureLiveGPS(false);
+if (navigator.onLine) setTimeout(() => flushOfflineQueue(false), 600);
+</script>
+</body>
+</html>
