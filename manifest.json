@@ -1,0 +1,22 @@
+{
+  "name": "Road Work Test \u2014 CPWD QC System",
+  "short_name": "Road QC CPWD",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F1F5F9",
+  "theme_color": "#1B365D",
+  "description": "Master QC & Field Book for CPWD and MoRTH Road Work.",
+  "icons": [
+    {
+      "src": "./icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "./icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}
